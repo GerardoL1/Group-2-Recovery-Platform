@@ -91,11 +91,11 @@ def test_unknown_model_setting_is_refused(monkeypatch):
 def test_today_has_the_new_fields_and_trends_stays_light(demo):
     t = client.get("/api/v1/users/demo-alex/today").json()
     r = t["readiness"]
-    assert r["model_version"] == "placeholder-1" and r["illness_flag"] is False and r["confidence"] == "high"
+    assert r["model_version"] == model.get_model().version and r["illness_flag"] is False and r["confidence"] == "high"
     assert {c["input"] for c in r["contributions"]} == {"hrv", "rhr", "sleep", "efficiency", "fragmentation"}
     assert t["advice"] and t["reason"].endswith(t["advice"])  # older apps still read it at the end of reason
     row = client.get("/api/v1/users/demo-alex/trends?nights=14").json()["rows"][-1]["readiness"]
-    assert "contributions" not in row and row["model_version"] == "placeholder-1"
+    assert "contributions" not in row and row["model_version"] == model.get_model().version
 
 
 def test_a_different_model_drops_in_without_touching_the_routers(demo, monkeypatch):

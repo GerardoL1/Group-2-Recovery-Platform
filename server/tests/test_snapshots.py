@@ -45,7 +45,7 @@ def test_each_new_night_gets_one_snapshot_scored_from_what_today_reads():
     last = snaps[-1]
     assert (last["score"], last["status"], last["confidence"]) == (want.score, want.status, want.confidence)
     assert json.loads(last["features"]) == build_features(nights)
-    assert last["model_version"] == "placeholder-1" and last["taken_local"].startswith(stop.date().isoformat())
+    assert last["model_version"] == get_model().version and last["taken_local"].startswith(stop.date().isoformat())
 
 
 def test_late_data_changes_today_but_not_the_snapshot():

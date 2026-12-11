@@ -57,11 +57,11 @@ class ReadinessModel(Protocol):
 
 
 def get_model() -> ReadinessModel:
-    """The model in use, picked by the READINESS_MODEL setting: "placeholder" (the default) or "ridge"."""
+    """The model in use, picked by the READINESS_MODEL setting: "ridge" (the trained one, default) or "placeholder"."""
     from app.readiness.ridge import RidgeModel
     from app.readiness.scoring import PlaceholderModel
 
-    name = os.environ.get("READINESS_MODEL", "placeholder")
+    name = os.environ.get("READINESS_MODEL", "ridge")
     if name == "placeholder":
         return PlaceholderModel()
     if name == "ridge":

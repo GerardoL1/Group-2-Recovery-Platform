@@ -51,9 +51,10 @@ def test_no_z_scores_means_no_score_like_the_placeholder():
 
 
 def test_the_setting_picks_the_model(monkeypatch):
+    monkeypatch.delenv("READINESS_MODEL", raising=False)
+    assert isinstance(get_model(), RidgeModel)  # the trained model is the default
+    monkeypatch.setenv("READINESS_MODEL", "placeholder")
     assert isinstance(get_model(), PlaceholderModel)
-    monkeypatch.setenv("READINESS_MODEL", "ridge")
-    assert isinstance(get_model(), RidgeModel)
     monkeypatch.setenv("READINESS_MODEL", "nope")
     with pytest.raises(ValueError):
         get_model()
@@ -108,4 +109,4 @@ def test_today_uses_the_trained_model_when_switched_on(monkeypatch):
     assert today["readiness"]["model_version"].startswith("ridge-")
     assert "Ridge" in today["readiness_method"]
     monkeypatch.delenv("READINESS_MODEL")
-    client.post("/api/v1/demo-users/jordan")  # back to the placeholder for the tests after this
+    client.post("/api/v1/demo-users/jordan")  # a fresh load for the tests after this

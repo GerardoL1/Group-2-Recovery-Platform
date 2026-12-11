@@ -133,7 +133,9 @@ export default function TodayScreen() {
       )}
       <View style={styles.space12}><YesterdaysRun today={t} /></View>
       <Text variant="bodySmall" color="textMuted" style={[styles.footer, isWide && styles.footerWide]}>
-        From your Apple Watch. Score and wording are placeholders while the team builds the model.
+        {t.readiness?.placeholder === false
+          ? 'From your Apple Watch, scored by a model trained on public data. The wording is a template for now. '
+          : 'From your Apple Watch. Score and wording are placeholders while the team builds the model. '}
         A guide, not medical advice.
       </Text>
     </Page>

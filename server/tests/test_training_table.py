@@ -20,6 +20,7 @@ from test_checkins_workouts import local_ms, morning
 from test_processing import load, store, to_utc
 
 from app.core import db
+from app.readiness.model import get_model
 from app.services import processing, training_table
 
 client = TestClient(main.app)
@@ -88,7 +89,7 @@ def test_one_row_per_shown_night_with_its_snapshot(person):
     assert list(t["night_date"]) == [s["night_date"] for s in person["shown"]]
     assert len(table(person, include_catch_up=True)) == len(person["snaps"])
     last, snap = t.iloc[-1], person["shown"][-1]
-    assert last["placeholder_score"] == snap["score"] and last["model_version"] == "placeholder-1"
+    assert last["placeholder_score"] == snap["score"] and last["model_version"] == get_model().version
     features = json.loads(snap["features"])
     assert last["tst_min"] == pytest.approx(features["tst_min"]) and last["weight_kg"] == 70
 

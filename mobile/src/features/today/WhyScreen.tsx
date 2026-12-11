@@ -80,8 +80,12 @@ export default function WhyScreen() {
       <View style={[styles.panel, styles.space12, { backgroundColor: colors.surface }]}>
         <SectionHeader title="How the score works" />
         <Text variant="body" color="textSecondary">
-          The score compares last night with your own usual from the previous 28 nights. Each measure moves it up or
-          down by how far it was from your usual. The formula is a placeholder while the team builds the model.
+          The score compares last night with your own usual from the previous 28 nights.{' '}
+          {t.readiness?.placeholder === false
+            ? 'A model trained on hundreds of people’s morning answers weighs each measure by how much it tends to '
+              + 'change how they feel, and a big sweat loss the day before can take off up to 5 points.'
+            : 'Each measure moves it up or down by how far it was from your usual. The formula is a placeholder '
+              + 'while the team builds the model.'}
         </Text>
       </View>
       <View style={[styles.panel, styles.space12, { backgroundColor: colors.surface }]}>

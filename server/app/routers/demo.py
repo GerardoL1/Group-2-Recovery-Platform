@@ -9,6 +9,7 @@ from app.core.urls import API_V1
 from app.schemas.processing import DemoUser
 from app.services import processing
 from app.services.apple_export import import_export
+from app.services.users import delete_user_data
 from layer1.samples import sample_path
 
 router = APIRouter(prefix=API_V1, tags=["demo"])
@@ -25,26 +26,7 @@ def load_demo(person: Literal["sam", "alex", "jordan"]):
     """Load a mock person as demo-<name> with a fixed clock. Reloading starts them fresh."""
     user_id = f"demo-{person}"
     with db.connect() as conn:
-        # The raw samples are kept by test id, so they go before the tests that point to them.
-        conn.execute(
-            "DELETE FROM muscle_test_samples WHERE test_id IN (SELECT id FROM muscle_tests WHERE user_id = ?)",
-            (user_id,),
-        )
-        for table in (
-            "samples",
-            "sleep_stages",
-            "nights",
-            "runs",
-            "readiness_snapshots",
-            "checkins",
-            "explanation_feedback",
-            "workouts",
-            "sweat_sessions",
-            "sweat_minutes",
-            "muscle_tests",
-            "users",
-        ):
-            conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+        delete_user_data(conn, user_id)
         name, age, weight_kg = DEMO_PROFILES[person]
         conn.execute(
             "INSERT INTO users (user_id, clock_local, name, age, weight_kg) VALUES (?, ?, ?, ?, ?)",

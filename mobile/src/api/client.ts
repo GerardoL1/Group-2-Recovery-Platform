@@ -115,6 +115,9 @@ export function makeApi(serverUrl: string, userId: string) {
     profile: () => call<Profile>(`${user}/profile`),
     settings: () => call<Settings>(`${user}/settings`),
     saveSettings: (changes: SettingsUpdate) => call<Settings>(`${user}/settings`, json('PATCH', changes)),
+    // A plain link, since the browser or Safari downloads the zip itself.
+    exportUrl: `${base}${user}/export`,
+    deleteMyData: () => call<Schemas['Deleted']>(user, { method: 'DELETE' }),
     updateNow: () => call<ProcessingRun>(`${user}/processing-runs`, json('POST')),
     /** Why this score's "Was this helpful?" for one night. Answering again replaces the earlier answer. */
     saveFeedback: (nightDate: string, helpful: boolean) =>

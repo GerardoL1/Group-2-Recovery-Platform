@@ -27,6 +27,7 @@ from app.core import db
 from app.core.errors import validation_error
 from app.middleware.size_limit import LimitRequestSize
 from app.routers import (
+    account,
     checkins,
     demo,
     health,
@@ -63,6 +64,7 @@ for module in (
     sweat,
     muscle_tests,
     processing_runs,
+    account,
     demo,
 ):
     app.include_router(module.router)

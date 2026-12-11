@@ -191,7 +191,7 @@ and `server\.venv\Scripts\mypy`. GitHub Actions runs all of these on every push,
 
 We made four sample files for our demo, in `preprocessing/sample_data/demo/`. To protect privacy, we didn't put
 anyone's real health data on GitHub, so these files are generated instead. They follow a 21-year-old who goes to the gym often, then does a long warm run on Wednesday
-10 Dec 2026.
+Dec 10, 2026.
 
 | File | What it is |
 |---|---|
@@ -212,7 +212,7 @@ Expected results:
 
 - **Muscles:** left quads recovery about 80 before the run and about 49 after.
 - **Train:** the run shows the fluid and sodium lost (2.6% of body weight) and how much to drink back.
-- **Today** (on 11 Dec 2026): **44, Moderate**, "Your HRV is below your usual. A normal session is fine. Leave the
+- **Today** (on Dec 11, 2026): **44, Moderate**, "Your HRV is below your usual. A normal session is fine. Leave the
   hardest work for another day.", with yesterday's sweat loss taking 2 points off.
 
 The demo files are dated Dec 11, 2026. Run on a later date, the app still imports them, but Today counts from the

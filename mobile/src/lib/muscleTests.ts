@@ -12,7 +12,7 @@ export type MuscleTest = {
   workout_id: string | null; // null for a before test not linked to a workout yet
   when: TestWhen;
   muscle: string; // like "quads"
-  side: 'left' | 'right';
+  side: Side;
   recorded_at: string; // local time, "2026-09-29T18:05"
   hold_seconds: number;
   load: string;
@@ -46,6 +46,38 @@ export const HOLD_SECONDS = 6;
 export const REST_SECONDS = 2;
 export const RELAX_SECONDS = 2;
 export const TEST_SETUP = { position: 'Same position each test', load: 'Body weight' };
+
+export type TestMuscle = 'quads' | 'biceps' | 'triceps' | 'chest' | 'lats';
+export type Side = 'left' | 'right';
+const PRESS = 'Press firmly for 10 seconds so both pads touch the skin.';
+// The muscles the patch can test, with where it goes. Values match the body map's names.
+export const TEST_MUSCLES: { value: TestMuscle; label: string; said: string; place: string[] }[] = [
+  { value: 'quads', label: 'Quads', said: 'quads', place: [
+    'Clean and dry the skin on the front of your thigh.',
+    'Stick it lengthwise, halfway between hip and knee, on the middle of the thigh.', PRESS] },
+  { value: 'biceps', label: 'Biceps', said: 'biceps', place: [
+    'Clean and dry the skin on the front of your upper arm.',
+    'Stick it lengthwise on the middle of the biceps, halfway between the front of the shoulder and the elbow crease.',
+    PRESS] },
+  { value: 'triceps', label: 'Triceps', said: 'triceps', place: [
+    'Clean and dry the skin on the back of your upper arm.',
+    'Stick it lengthwise, halfway between the back of the shoulder and the elbow, a little toward the outside.',
+    PRESS] },
+  { value: 'chest', label: 'Chest', said: 'chest muscles', place: [
+    'Clean and dry the skin on the front of your chest.',
+    'Stick it on the chest muscle, about 3 finger widths below the middle of the collarbone, pointing toward the armpit.',
+    PRESS] },
+  { value: 'lats', label: 'Back', said: 'back muscles', place: [
+    'Clean and dry the skin on the side of your back, below the armpit. Someone else may need to place it.',
+    'Stick it about 4 finger widths below the armpit, angled up toward the armpit.', PRESS] },
+];
+export const muscleLabel = (m: string) => TEST_MUSCLES.find((x) => x.value === m)?.label ?? m;
+/** How a sentence names it: "your chest muscles are tired". */
+export const muscleSaid = (m: string) => TEST_MUSCLES.find((x) => x.value === m)?.said ?? m;
+export const isTestMuscle = (m: unknown): m is TestMuscle => TEST_MUSCLES.some((x) => x.value === m);
+/** "Left quads, marked spot". Kept the same for quads so old before tests still match. */
+export const patchSpot = (side: Side, muscle: string) =>
+  `${side === 'left' ? 'Left' : 'Right'} ${muscleLabel(muscle).toLowerCase()}, marked spot`;
 // A before test linked to a workout has to be from this long before it started, at most.
 export const LINK_WINDOW_HOURS = 4;
 const NEXT_MORNING_BY_HOUR = 10;
@@ -75,7 +107,7 @@ export function clockText(iso: string): string {
 export const dayClockText = (iso: string) => `${DAYS[parse(iso).getDay()]} ${clockText(iso)}`;
 
 /** "+21%" for the big figure. */
-export const pctText = (pct: number) => `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(Math.round(pct))}%`;
+export const pctText = (pct: number) => `${pct > 0 ? '+' : pct < 0 ? 'âˆ’' : ''}${Math.abs(Math.round(pct))}%`;
 /** "21% harder" or "5% easier", for rows. */
 export function harderText(pct: number): string {
   const n = Math.abs(Math.round(pct));

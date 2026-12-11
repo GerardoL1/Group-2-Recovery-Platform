@@ -3,7 +3,9 @@
  * works out the numbers and keeps them. The tests are kept here too, so the screens can read them straight away,
  * and fetched again from the server when a screen opens (that's how the iPhone sees results recorded on the computer).
  */
-import { HOLD_SECONDS, localIso, MuscleTest, RELAX_SECONDS, REST_SECONDS, TEST_SETUP, TestWhen } from './muscleTests';
+import {
+  HOLD_SECONDS, localIso, MuscleTest, patchSpot, RELAX_SECONDS, REST_SECONDS, Side, TEST_SETUP, TestWhen,
+} from './muscleTests';
 import type { MuscleTestSource } from './muscleTestSource';
 import { ADC_MAX, connectUsb, hasWebSerial, onUsbSamples, onUsbState, RawSample, usbState } from './usbSerial';
 
@@ -99,10 +101,10 @@ export function makeUsbSource(changed: () => void): MuscleTestSource {
         clearInterval(watchdog);
       };
     },
-    async finishHold(when: TestWhen, testerId: string, workoutId: string | null) {
+    async finishHold(when: TestWhen, testerId: string, workoutId: string | null, muscle: string, side: Side) {
       const body = {
         id: `usb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-        when, muscle: 'quads', side: 'left', recorded_at: startedAt, ...TEST_SETUP, patch_spot: PATCH_SPOT,
+        when, muscle, side, recorded_at: startedAt, ...TEST_SETUP, patch_spot: patchSpot(side, muscle),
         signal_mode: 'raw_emg', device: 'Verified raw EMG output', gain_note: null,
         workout_id: when === 'before' ? null : workoutId,
         time_us: recorded.map((s) => s.t_us), adc: recorded.map((s) => s.adc),

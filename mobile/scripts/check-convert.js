@@ -136,6 +136,13 @@ const checks = {
     assert.deepStrictEqual([r.level, mt.readyText(r, new Date(2026, 9, 5, 8, 0))], ['ready', 'Ready now']);
     assert.strictEqual(mt.recoveryOf(mt.scheduleFor([t('before', '2026-09-29T18:05', null)]), night), null);
   },
+  'each muscle has placement steps, and quads keep the old patch label so saved tests still match': () => {
+    assert.deepStrictEqual(mt.TEST_MUSCLES.map((m) => m.value), ['quads', 'biceps', 'triceps', 'chest', 'lats']);
+    assert.ok(mt.TEST_MUSCLES.every((m) => m.place.length === 3));
+    assert.strictEqual(mt.patchSpot('left', 'quads'), 'Left quads, marked spot');
+    assert.strictEqual(mt.patchSpot('right', 'lats'), 'Right back, marked spot');
+    assert.strictEqual(mt.muscleSaid('chest'), 'chest muscles');
+  },
   'the signal rises for the 6-second hold, drops when relaxing, and the test lasts 10 seconds': () => {
     assert.ok(mt.demoLevel(1000, 0.5) < 0.1);
     assert.ok(mt.demoLevel(4000, 0.5) > 0.3);

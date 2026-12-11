@@ -17,9 +17,10 @@ import { Chips } from '../../components/Editors';
 import { ProgressBar } from '../../components/ProgressBar';
 import { StepBar } from '../../components/SetupFrame';
 import { Text } from '../../components/Text';
-import { demoSettings, muscleTestSource as source } from '../../lib/muscleTestSource';
+import { muscleTestSource as source, setDemoWeak } from '../../lib/muscleTestSource';
 import {
-  HOLD_SECONDS, LiveSample, MuscleTest, pctText, RELAX_SECONDS, REST_SECONDS, scheduleFor, STEP, TEST_SETUP, TestWhen,
+  HOLD_SECONDS, isTestMuscle, LiveSample, MuscleTest, muscleSaid, patchSpot, pctText, RELAX_SECONDS, REST_SECONDS,
+  scheduleFor, Side, STEP, TEST_SETUP, TestWhen,
 } from '../../lib/muscleTests';
 import { dateValue, WORKOUT_PICKS } from '../../lib/logWorkout';
 import { signalQuality } from '../../lib/usbSerial';
@@ -31,10 +32,10 @@ import { DemoNote, LiveSignal, ScheduleRows, usePreviewSignal } from './parts';
 import { useMuscleTestsVersion, useUsbSensor } from './useMuscleTests';
 
 const TITLE: Record<TestWhen, string> = { before: 'Before your workout', after: 'After your workout', next_morning: 'The next morning' };
-const INTRO: Record<TestWhen, string> = {
-  before: 'A 6-second hold shows how fresh your quads are. Do it after your warm-up.',
-  after: 'The same hold as before your workout. Do it within 5 minutes of your last set.',
-  next_morning: 'The same hold again, before 10 am, to see how your quads recovered.',
+const INTRO: Record<TestWhen, (muscle: string) => string> = {
+  before: (m) => `A 6-second hold shows how fresh your ${m} are. Do it after your warm-up.`,
+  after: () => 'The same hold as before your workout. Do it within 5 minutes of your last set.',
+  next_morning: (m) => `The same hold again, before 10 am, to see how your ${m} recovered.`,
 };
 
 const clock = (seconds: number) => `0:${String(Math.max(0, Math.ceil(seconds))).padStart(2, '0')}`;
@@ -55,10 +56,16 @@ function FadeIn({ children }: { children: ReactNode }) {
 
 export default function MuscleTestScreen() {
   const { userId } = useSession();
-  const params = useLocalSearchParams<{ when?: string; workoutId?: string; weak?: string }>();
+  const params = useLocalSearchParams<{ when?: string; workoutId?: string; weak?: string; muscle?: string; side?: string }>();
   const when: TestWhen = params.when === 'after' || params.when === 'next_morning' ? params.when : 'before';
   const workoutId = params.workoutId ?? null;
   useMuscleTestsVersion();
+  // After and next-morning tests repeat the before test's muscle, so the two always match.
+  const before = workoutId && when !== 'before'
+    ? source.listForWorkout(userId, workoutId).find((t) => t.when === 'before') : undefined;
+  const muscle = before?.muscle ?? (isTestMuscle(params.muscle) ? params.muscle : 'quads');
+  const side: Side = before?.side ?? (params.side === 'right' ? 'right' : 'left');
+  const name = muscleSaid(muscle);
 
   const [phase, setPhase] = useState<'ready' | 'holding' | 'saving' | 'done' | 'plan' | 'lost' | 'failed'>('ready');
   const [failure, setFailure] = useState('');
@@ -77,14 +84,14 @@ export default function MuscleTestScreen() {
 
   function start() {
     // Demo only: "&weak=1" in the address forces a weak signal, so testers can see that state.
-    demoSettings.weakSignal = source.kind === 'demo' && params.weak === '1';
+    setDemoWeak(source.kind === 'demo' && params.weak === '1');
     setSamples([]);
     setResult(null);
     setPhase('holding');
     stop.current = source.startHold((s) => setSamples((prev) => [...prev.slice(-150), s]), async () => {
       setPhase('saving');
       try {
-        const test = await source.finishHold(when, userId, workoutId);
+        const test = await source.finishHold(when, userId, workoutId, muscle, side);
         // A weak signal gives a number nobody should trust, so it isn't kept as a result.
         if (test.quality_ok) await source.save(test);
         setResult(test);
@@ -185,7 +192,7 @@ export default function MuscleTestScreen() {
         <View style={styles.column}>
         <StepBar label={step} step={STEP[when]} />
         <Text variant="greeting" accessibilityRole="header">{TITLE[when]}</Text>
-        <Text variant="body" color="textSecondary" style={styles.space8}>{INTRO[when]}</Text>
+        <Text variant="body" color="textSecondary" style={styles.space8}>{INTRO[when](name)}</Text>
         <View style={styles.space16}>
           <Notice type="warning" label="Signal was weak" live
             action={{ label: 'Try the test again', onPress: () => setPhase('ready') }}>
@@ -251,7 +258,7 @@ export default function MuscleTestScreen() {
       result.workout_id ? source.listForWorkout(userId, result.workout_id) : [result],
     );
     const pct = result.vs_before_pct;
-    const title = result.signal_mode === 'raw_emg' ? 'Experimental recovery estimate' : when === 'before' ? 'Before test saved' : when === 'after' ? 'Your quads are tired' : 'Quads are recovering';
+    const title = result.signal_mode === 'raw_emg' ? 'Experimental recovery estimate' : when === 'before' ? 'Before test saved' : when === 'after' ? `Your ${name} are tired` : `Your ${name} are recovering`;
     const intro = result.signal_mode === 'raw_emg' ? (result.recovery_note ?? 'Experimental estimate') : when === 'before'
       ? 'Go train. Come back for the after test within 5 minutes of your last set.'
       : when === 'after'
@@ -299,7 +306,7 @@ export default function MuscleTestScreen() {
         <View style={styles.column}>
       <StepBar label={step} step={STEP[when]} />
       <Text variant="greeting" accessibilityRole="header">{TITLE[when]}</Text>
-      <Text variant="body" color="textSecondary" style={styles.space8}>{INTRO[when]}</Text>
+      <Text variant="body" color="textSecondary" style={styles.space8}>{INTRO[when](name)}</Text>
       {usb && !source.canRecord ? (
         <View style={styles.space16}>
           <Notice type="info" label="Muscle tests need the computer">
@@ -319,7 +326,7 @@ export default function MuscleTestScreen() {
       <Panel style={styles.space16}>
         <ListRow label="Position" value={TEST_SETUP.position} />
         <ListRow label="Load" value={TEST_SETUP.load} />
-        <ListRow label="Patch" value="Left quads, marked spot" />
+        <ListRow label="Patch" value={patchSpot(side, muscle)} />
         <ListRow label="Hold" value={`${HOLD_SECONDS} seconds`} />
       </Panel>
       <View style={styles.actions}>

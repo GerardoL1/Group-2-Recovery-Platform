@@ -56,7 +56,7 @@ export default function ConnectSensorScreen() {
           <>
             <View style={styles.space24}><LiveSignal samples={live} quality={signalQuality(stats)} /></View>
             <Text variant="bodySmall" color="textSecondary" style={styles.space12}>
-              Tighten your quads and the signal should rise, then fall when you relax.
+              Tighten the muscle and the signal should rise, then fall when you relax.
             </Text>
             <Panel style={styles.space16}>
               <ListRow label="Sensor" value="Connected by USB" />

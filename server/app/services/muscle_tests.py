@@ -2,9 +2,10 @@
 Muscle tests (Layer 2) from the USB sensor, an Arduino Uno reading the Muscle Sensor V3. The app uploads the
 raw samples of one test. They're stored as they came, and process() turns them into the numbers the app shows.
 
-The test is 5 seconds of rest, then a 30-second wall sit. The sensor's output is already a smoothed envelope,
-so the numbers are plain averages of it above the resting level. The thresholds here are placeholders, listed
-in docs/open_decisions.md under "Muscle recovery (Layer 2)".
+The app records the raw EMG test now (rest 2 s, hold 6 s, relax 2 s), scored in app/muscle_recovery. This file
+still reads older envelope tests from the V3 sensor, 5 seconds of rest then a 30-second hold. That output is
+already smoothed, so the numbers are plain averages of it above the resting level. The thresholds here are
+placeholders, listed in docs/open_decisions.md under "Muscle recovery (Layer 2)".
 """
 
 import json
@@ -153,7 +154,7 @@ def process(time_us: np.ndarray, adc: np.ndarray) -> Result:
 
     problems = []
     if not found:
-        problems.append("No 20-second hold was found. Hold the wall sit until the timer ends.")
+        problems.append("No 20-second hold was found. Hold still until the timer ends.")
     if rate < MIN_RATE_GOOD:
         problems.append(f"The sensor sent {rate:.0f} samples a second, under {MIN_RATE_GOOD}. Check the USB cable.")
     if gap_share > MAX_GAP_SHARE:

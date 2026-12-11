@@ -4,7 +4,7 @@
  * reload, nothing goes to the server). The USB source is in usbMuscleTestSource.ts.
  */
 import {
-  demoLevel, HOLD_SECONDS, LiveSample, localIso, MuscleTest, REST_SECONDS, TEST_SETUP, TestSource, TestWhen,
+  demoLevel, HOLD_SECONDS, LiveSample, localIso, MuscleTest, RELAX_SECONDS, REST_SECONDS, Side, TEST_SETUP, TestSource, TestWhen,
 } from './muscleTests';
 import { makeUsbSource } from './usbMuscleTestSource';
 
@@ -21,7 +21,7 @@ export interface MuscleTestSource {
    */
   startHold(onSample: (s: LiveSample) => void, onDone: () => void, onLost?: () => void): () => void;
   /** The finished test's result. The demo doesn't keep it yet, the screen saves it only when the signal was good. */
-  finishHold(when: TestWhen, testerId: string, workoutId: string | null): Promise<MuscleTest>;
+  finishHold(when: TestWhen, testerId: string, workoutId: string | null, muscle: string, side: Side): Promise<MuscleTest>;
   save(test: MuscleTest): Promise<void>;
   /** Links a before test (taken from the Muscles tab) to the workout it was for. */
   link(testId: string, workoutId: string): Promise<void>;
@@ -37,10 +37,13 @@ export type SourceChoice = 'demo' | 'usb';
 
 // Demo results, close to the Figma examples. weakSignal lets testers see the "Signal was weak" state.
 const DEMO_PCT: Record<TestWhen, number | null> = { before: null, after: 21, next_morning: 8 };
-export const demoSettings = { weakSignal: false };
+const demoSettings = { weakSignal: false };
+export function setDemoWeak(on: boolean) {
+  demoSettings.weakSignal = on;
+}
 
-/** The whole test lasts the rest plus the hold, then stops by itself. */
-export const TEST_MS = (REST_SECONDS + HOLD_SECONDS) * 1000;
+/** The whole test lasts the rest, the hold and the relax, then stops by itself. */
+export const TEST_MS = (REST_SECONDS + HOLD_SECONDS + RELAX_SECONDS) * 1000;
 const SAMPLE_MS = 20; // 50 a second, enough to draw
 
 const DEMO_TESTER = 'demo-sam';
@@ -106,12 +109,12 @@ export const demoSource: MuscleTestSource = {
     }, SAMPLE_MS);
     return () => clearInterval(timer);
   },
-  async finishHold(when, testerId, workoutId) {
+  async finishHold(when, testerId, workoutId, muscle, side) {
     const pct = DEMO_PCT[when];
     const weak = demoSettings.weakSignal;
     return {
       id: `demo-mt-${Date.now().toString(36)}`, tester_id: testerId, workout_id: when === 'before' ? null : workoutId,
-      when, muscle: 'quads', side: 'left', recorded_at: localIso(nowFor(testerId)), hold_seconds: HOLD_SECONDS, ...TEST_SETUP,
+      when, muscle, side, recorded_at: localIso(nowFor(testerId)), hold_seconds: HOLD_SECONDS, ...TEST_SETUP,
       env_mean: 0.42 * (1 + (pct ?? 0) / 100), env_slope_per_s: 0.004, vs_before_pct: pct,
       quality_ok: !weak, quality_note: weak ? 'A flat trace with lots of noise.' : null, source: 'demo',
     };
@@ -158,7 +161,7 @@ export const muscleTestSource: MuscleTestSource = {
   },
   connect: () => current().connect(),
   startHold: (onSample, onDone, onLost) => current().startHold(onSample, onDone, onLost),
-  finishHold: (when, testerId, workoutId) => current().finishHold(when, testerId, workoutId),
+  finishHold: (when, testerId, workoutId, muscle, side) => current().finishHold(when, testerId, workoutId, muscle, side),
   save: (test) => current().save(test),
   link: (testId, workoutId) => current().link(testId, workoutId),
   plan: (testId, planned) => current().plan(testId, planned),

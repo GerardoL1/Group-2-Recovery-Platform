@@ -3,12 +3,14 @@
  * works out the numbers and keeps them. The tests are kept here too, so the screens can read them straight away,
  * and fetched again from the server when a screen opens (that's how the iPhone sees results recorded on the computer).
  */
-import { HOLD_SECONDS, localIso, MuscleTest, REST_SECONDS, TEST_SETUP, TestWhen } from './muscleTests';
+import {
+  HOLD_SECONDS, localIso, MuscleTest, patchSpot, RELAX_SECONDS, REST_SECONDS, Side, TEST_SETUP, TestWhen,
+} from './muscleTests';
+import type { components } from '../api/schema';
 import type { MuscleTestSource } from './muscleTestSource';
 import { ADC_MAX, connectUsb, hasWebSerial, onUsbSamples, onUsbState, RawSample, usbState } from './usbSerial';
 
-export const RAW_EMG_MODE = process.env.EXPO_PUBLIC_RAW_EMG === '1';
-const TEST_US = (RAW_EMG_MODE ? 10 : REST_SECONDS + HOLD_SECONDS) * 1e6;
+const TEST_US = (REST_SECONDS + HOLD_SECONDS + RELAX_SECONDS) * 1e6;
 const DRAW_EVERY_US = 20_000; // 50 points a second is enough to draw
 const SILENT_MS = 1500; // no samples for this long during a test counts as a lost sensor
 
@@ -19,7 +21,8 @@ export const usbServer = { url: '' };
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(usbServer.url.replace(/\/$/, '') + path, {
-    ...init, headers: { 'Content-Type': 'application/json' },
+    // The browser sets the multipart header itself for uploads
+    ...init, headers: init?.body instanceof FormData ? undefined : { 'Content-Type': 'application/json' },
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) {
@@ -29,6 +32,38 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 const testsUrl = (testerId: string) => `/api/v1/users/${encodeURIComponent(testerId)}/muscle-tests`;
+
+/** Everything about a test except the samples. Live and uploaded tests send the same, so they can be compared. */
+function testDetails(when: TestWhen, workoutId: string | null, muscle: string, side: Side, recordedAt: string) {
+  return {
+    id: `usb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+    when, muscle, side, recorded_at: recordedAt, ...TEST_SETUP, patch_spot: patchSpot(side, muscle),
+    signal_mode: 'raw_emg', device: 'Verified raw EMG output', gain_note: null,
+    workout_id: when === 'before' ? null : workoutId,
+  };
+}
+
+export type ZipRecording = components['schemas']['ZipRecording'];
+
+/** The recordings in a zip, so the screen can ask which one when there's more than one. Saves nothing. */
+export function previewMuscleZip(testerId: string, file: Blob) {
+  const form = new FormData();
+  form.append('file', file, 'recording.zip');
+  return call<ZipRecording[]>(`${testsUrl(testerId)}/zip/preview`, { method: 'POST', body: form });
+}
+
+/** Saves one recording from a zip as a test, processed by the server the same way as a live one. */
+export function saveMuscleZip(testerId: string, file: Blob, pick: {
+  recording: string; holdSeconds: number; recordedAt: string; when: TestWhen; workoutId: string | null;
+  muscle: string; side: Side;
+}) {
+  const form = new FormData();
+  form.append('file', file, 'recording.zip');
+  form.append('recording', pick.recording);
+  form.append('hold_seconds', String(pick.holdSeconds));
+  form.append('test', JSON.stringify(testDetails(pick.when, pick.workoutId, pick.muscle, pick.side, pick.recordedAt)));
+  return call<MuscleTest>(`${testsUrl(testerId)}/zip`, { method: 'POST', body: form });
+}
 
 export function makeUsbSource(changed: () => void): MuscleTestSource {
   let tests: MuscleTest[] = [];
@@ -100,11 +135,9 @@ export function makeUsbSource(changed: () => void): MuscleTestSource {
         clearInterval(watchdog);
       };
     },
-    async finishHold(when: TestWhen, testerId: string, workoutId: string | null) {
+    async finishHold(when: TestWhen, testerId: string, workoutId: string | null, muscle: string, side: Side) {
       const body = {
-        id: `usb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-        when, muscle: 'quads', side: 'left', recorded_at: startedAt, ...TEST_SETUP, patch_spot: PATCH_SPOT,
-        signal_mode: RAW_EMG_MODE ? 'raw_emg' : 'envelope', device: RAW_EMG_MODE ? 'Verified raw EMG output' : DEVICE, gain_note: null, workout_id: when === 'before' ? null : workoutId,
+        ...testDetails(when, workoutId, muscle, side, startedAt),
         time_us: recorded.map((s) => s.t_us), adc: recorded.map((s) => s.adc),
       };
       return call<MuscleTest>(testsUrl(testerId), { method: 'POST', body: JSON.stringify(body) });

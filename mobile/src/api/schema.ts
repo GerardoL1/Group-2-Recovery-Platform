@@ -451,6 +451,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/{user_id}/muscle-tests/zip/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Muscle Zip
+         * @description Lists the recordings in a zip, so the app can ask which one when there's more than one. Saves nothing.
+         */
+        post: operations["preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/muscle-tests/zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Muscle Zip
+         * @description Saves one recording from the zip as a muscle test, processed the same way as a live one.
+         */
+        post: operations["upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{user_id}/muscle-tests/{test_id}": {
         parameters: {
             query?: never;
@@ -582,6 +622,28 @@ export interface components {
              * @default 0
              */
             since_days: number;
+        };
+        /** Body_preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post */
+        Body_preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post */
+        Body_upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post: {
+            /** File */
+            file: string;
+            /**
+             * Test
+             * @description The test's details as JSON, like the live upload
+             */
+            test: string;
+            /** Recording */
+            recording?: string | null;
+            /**
+             * Hold Seconds
+             * @default 6
+             */
+            hold_seconds: number;
         };
         /**
          * Contribution
@@ -1429,6 +1491,20 @@ export interface components {
             source: "manual" | "apple_health" | "patch";
             /** Type */
             type: string;
+        };
+        /**
+         * ZipRecording
+         * @description One recording found in an uploaded zip, before it's saved.
+         */
+        ZipRecording: {
+            /** Name */
+            name: string;
+            /** Recorded At */
+            recorded_at: string;
+            /** Seconds */
+            seconds: number;
+            /** Samples */
+            samples: number;
         };
     };
     responses: never;
@@ -2364,6 +2440,76 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["MuscleTestUpload"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MuscleTest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZipRecording"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post"];
             };
         };
         responses: {

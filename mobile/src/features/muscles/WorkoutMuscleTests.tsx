@@ -13,7 +13,7 @@ import { Notice } from '../../components/Notice';
 import { SectionHeader } from '../../components/SectionHeader';
 import { Text } from '../../components/Text';
 import { muscleTestSource as source } from '../../lib/muscleTestSource';
-import { isDemo, linkableBefore, pctText, scheduleFor, TestWhen } from '../../lib/muscleTests';
+import { isDemo, linkableBefore, muscleLabel, pctText, scheduleFor, TestWhen } from '../../lib/muscleTests';
 import { errorText } from '../../lib/useLoad';
 import { useSession } from '../../state/session';
 import { useTheme } from '../../theme/theme';
@@ -54,7 +54,7 @@ export function WorkoutMuscleTests({ workoutId, startLocal }: { workoutId: strin
         ) : (
           <>
             <Text variant="bodySmall" color="textSecondary">
-              Test your quads before and after training to see how tired they got.
+              Test a muscle before and after training to see how tired it got.
             </Text>
             <Button title="Add muscle tests" kind="secondary" style={buttonStyle} onPress={add} />
             {linkError ? <LiveText error variant="bodySmall" color="low" style={styles.note}>{linkError}</LiveText> : null}
@@ -71,7 +71,7 @@ export function WorkoutMuscleTests({ workoutId, startLocal }: { workoutId: strin
       {header}
       {pct != null ? (
         <View style={styles.figure}>
-          <Text variant="bodySmall" color="textSecondary">Quads fatigue</Text>
+          <Text variant="bodySmall" color="textSecondary">{`${muscleLabel(s.before?.muscle ?? 'quads')} fatigue`}</Text>
           <Text variant="scoreMetric" color="moderate">{pctText(pct)}</Text>
         </View>
       ) : null}
@@ -81,7 +81,7 @@ export function WorkoutMuscleTests({ workoutId, startLocal }: { workoutId: strin
           style={buttonStyle} onPress={() => open(s.next_due!)} />
       ) : null}
       <Text variant="bodySmall" color="textSecondary" style={styles.note}>
-        {s.before?.signal_mode === 'raw_emg' ? 'Experimental scores are trained on synthetic data, not a clearance to exercise.' : 'Fatigue = how much harder your quads had to work to hold the same position after your workout.'}
+        {s.before?.signal_mode === 'raw_emg' ? 'Experimental scores are trained on synthetic data, not a clearance to exercise.' : 'Fatigue = how much harder the muscle had to work to hold the same position after your workout.'}
       </Text>
       <DemoNote show={isDemo(tests)} />
     </View>

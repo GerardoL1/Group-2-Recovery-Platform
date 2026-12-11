@@ -16,15 +16,16 @@ import { SectionHeader } from '../../components/SectionHeader';
 import { Text } from '../../components/Text';
 import { headingLevel } from '../../lib/a11y';
 import { muscleTestSource as source, nowFor, setDemoRecovering } from '../../lib/muscleTestSource';
-import { dayClockText, harderText, isDemo, readyText, recoveryOf, scheduleFor } from '../../lib/muscleTests';
+import {
+  dayClockText, harderText, isDemo, muscleLabel, muscleSaid, readyText, recoveryOf, scheduleFor,
+} from '../../lib/muscleTests';
 import { useSession } from '../../state/session';
 import { DemoNote, ScheduleRows } from '../muscles/parts';
 import { useMuscleTestsVersion } from '../muscles/useMuscleTests';
 
 const FOOTNOTE = 'Fatigue comes from the before and after muscle tests with the EMG patch. Recovery times are '
   + 'estimates and placeholders while the team builds the model.';
-const HEADLINE = { fatigued: 'Your quads are still tired.', recovering: 'Your quads are still recovering.',
-  ready: 'Your quads are ready.' };
+const HEADLINE = { fatigued: 'are still tired.', recovering: 'are still recovering.', ready: 'are ready.' };
 const LEVEL = { fatigued: 'Fatigued', recovering: 'Recovering', ready: 'Ready' };
 
 export default function MusclesScreen() {
@@ -45,7 +46,7 @@ export default function MusclesScreen() {
           No muscle tests yet.
         </Text>
         <Text variant="body" color="textSecondary" style={styles.text}>
-          Do a 30-second muscle test before and after a workout, and again the next morning, to see how each muscle
+          Do a 6-second muscle test before and after a workout, and again the next morning, to see how each muscle
           is recovering. Muscles you don’t test show up here as estimates.
         </Text>
         <View style={styles.actions}><Button title="Start a muscle test" onPress={start} /></View>
@@ -64,15 +65,15 @@ export default function MusclesScreen() {
       <Text variant="h1" accessibilityRole="header">Muscles</Text>
       {r ? (
         <View style={styles.title}>
-          <Text variant="greeting" accessibilityRole="header" {...headingLevel(2)}>{HEADLINE[r.level]}</Text>
+          <Text variant="greeting" accessibilityRole="header" {...headingLevel(2)}>{`Your ${muscleSaid(latest.muscle)} ${HEADLINE[r.level]}`}</Text>
           <Text variant="body" color="textSecondary" style={styles.text}>
             {`Your last muscle test, ${dayClockText(r.tested_at)}, was ${harderText(r.pct)} to hold than before your workout.`}
           </Text>
-          <View style={styles.section}><BodyMap levels={{ quads: r.level }} /></View>
+          <View style={styles.section}><BodyMap levels={{ [latest.muscle]: r.level }} /></View>
           <View style={styles.section}>
             <SectionHeader title="By muscle" note="Ready again" />
             <Panel>
-              <ListRow label="Quads" value={r.level === 'ready' ? 'Ready now' : `${LEVEL[r.level]} · ${readyText(r, now)}`}
+              <ListRow label={muscleLabel(latest.muscle)} value={r.level === 'ready' ? 'Ready now' : `${LEVEL[r.level]} · ${readyText(r, now)}`}
                 valueColor={r.level === 'fatigued' ? 'moderate' : r.level === 'ready' ? 'ready' : undefined} />
               <ListRow label="Other muscles" value="Not tested" />
             </Panel>

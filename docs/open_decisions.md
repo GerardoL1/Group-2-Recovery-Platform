@@ -34,7 +34,7 @@ the model may and may not do (for example the cut-offs and the Layer 3 cap) befo
 
 ## Muscle recovery (Layer 2)
 
-The app shows these with placeholders today. Fatigue is how much harder the muscle works to hold the same wall sit
+The app shows these with placeholders today. Fatigue is how much harder the muscle works to hold the same contraction
 than in the before test, as a %.
 
 | Decision | Placeholder today | Where it lives |

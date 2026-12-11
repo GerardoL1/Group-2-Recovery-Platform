@@ -191,7 +191,7 @@ and `server\.venv\Scripts\mypy`. GitHub Actions runs all of these on every push,
 
 We made four sample files for our demo, in `preprocessing/sample_data/demo/`. To protect privacy, we didn't put
 anyone's real health data on GitHub, so these files are generated instead. They follow a 21-year-old who goes to the gym often, then does a long warm run on Wednesday
-10 Dec 2026.
+Dec 10, 2026.
 
 | File | What it is |
 |---|---|
@@ -212,21 +212,17 @@ Expected results:
 
 - **Muscles:** left quads recovery about 80 before the run and about 49 after.
 - **Train:** the run shows the fluid and sodium lost (2.6% of body weight) and how much to drink back.
-- **Today** (on 11 Dec 2026): **44, Moderate**, "Your HRV is below your usual. A normal session is fine. Leave the
+- **Today** (on Dec 11, 2026): **44, Moderate**, "Your HRV is below your usual. A normal session is fine. Leave the
   hardest work for another day.", with yesterday's sweat loss taking 2 points off.
 
-The demo files are dated for the 11 Dec 2026 demo. Run on a later date, the app still imports them, but Today counts
-from the real date, so the score shown can differ.
-
-There are also three built-in demo people (**Sam**, **Alex** and **Jordan**) under Test build, which load mock data
-with the clock fixed at 1 Oct 2026.
+The demo files are dated Dec 11, 2026. Run on a later date, the app still imports them, but Today counts from the
+real date, so the score shown can differ.
 
 ### Rebuild the training dataset and the readiness model
 
 Since we couldn't collect hundreds of nights of our own data in one semester, we built a training dataset of 377
 people and 18,070 nights from six public research datasets, and ran every one through our own Layer 1 logic. It
-can be rebuilt, but the datasets aren't in this repo. They're other people's health data, so each one has to be
-downloaded from its source: PMData,
+can be rebuilt, but the datasets aren't in this repo. Each one has to be downloaded from its source: PMData,
 LifeSnaps, the Zenodo fatigue study, the Finnish wearable study, the UC Irvine student study and the HRV-guided
 cycling study. Where to get each one, and the folder layout, is at the top of
 `preprocessing/build_public_training_table.py`.
@@ -258,8 +254,9 @@ the repo, so no health data ends up in git.
 - **Explanations use template text for now.** The code was built so an LLM can be swapped in easily, but we chose not
   to connect a free LLM API, because its terms allow user data to be used for training, and we didn't want people's
   health data shared that way.
-- **Built for testing, not public release.** There's no login (the tester name is trusted as typed), the Test build section and
-  demo people are for testing, the server allows requests from any website, and it uses plain `http`.
+- **Built for testing, not public release.** To keep it easy to try, testers pick a name in the Test build section
+  instead of logging in, and the server runs on plain `http` and accepts requests from any website. Adding accounts
+  and secure connections would be the next step before real users.
 - **The live sensor needs Chrome or Edge** (Web Serial). Other browsers can still upload a .zip.
 - **The iPhone app needs a Mac to build.** Without one, data can still come in through a Health export, the Health
   Auto Export app (a paid feature) or Apple Shortcuts.

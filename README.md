@@ -215,11 +215,8 @@ Expected results:
 - **Today** (on 11 Dec 2026): **44, Moderate**, "Your HRV is below your usual. A normal session is fine. Leave the
   hardest work for another day.", with yesterday's sweat loss taking 2 points off.
 
-The demo files are dated for the 11 Dec 2026 demo. Run on a later date, the app still imports them, but Today counts
-from the real date, so the score shown can differ.
-
-There are also three built-in demo people (**Sam**, **Alex** and **Jordan**) under Test build, which load mock data
-with the clock fixed at 1 Oct 2026.
+The demo files are dated Dec 11, 2026. Run on a later date, the app still imports them, but Today counts from the
+real date, so the score shown can differ.
 
 ### Rebuild the training dataset and the readiness model
 

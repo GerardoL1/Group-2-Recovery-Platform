@@ -57,13 +57,13 @@ class ReadinessModel(Protocol):
 
 
 def get_model() -> ReadinessModel:
-    """
-    The model in use, picked by the READINESS_MODEL setting. Only the placeholder exists for now.
-    A trained model gets its own name here once the team hands it over.
-    """
+    """The model in use, picked by the READINESS_MODEL setting: "placeholder" (the default) or "ridge"."""
+    from app.readiness.ridge import RidgeModel
     from app.readiness.scoring import PlaceholderModel
 
     name = os.environ.get("READINESS_MODEL", "placeholder")
     if name == "placeholder":
         return PlaceholderModel()
-    raise ValueError(f"Unknown READINESS_MODEL '{name}'. The only one so far is 'placeholder'.")
+    if name == "ridge":
+        return RidgeModel()
+    raise ValueError(f"Unknown READINESS_MODEL '{name}'. Use 'placeholder' or 'ridge'.")

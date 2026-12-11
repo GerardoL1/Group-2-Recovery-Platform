@@ -597,7 +597,8 @@ def _type_text(s: dict) -> str:
 
 
 def _amount(ml: float, units: str | None) -> str:
-    if units == "imperial":
+    # Pounds and ounces unless the person picked metric
+    if units != "metric":
         return f"{ml / C3.OZ_TO_ML:.0f} oz"
     # Rounded half up, so 250 ml (the threshold) reads 0.3 L rather than 0.2 L.
     return f"{math.floor(ml / 100 + 0.5) / 10:.1f} L"
@@ -634,7 +635,7 @@ def hydration(user_id: str, night_date: date) -> dict | None:
         "fluid_ml": total,
         "sodium_mg": sum(sodium) if len(sodium) == len(sweaty) else None,
         "duration_min": sum(s["duration_min"] for s in sweaty),
-        "units": user["units"] or "metric",
+        "units": user["units"] or "imperial",
         "line": f"{when} {what} cost about {_amount(total, user['units'])} of sweat. "
         "Drink a little more than usual this morning.",
     }

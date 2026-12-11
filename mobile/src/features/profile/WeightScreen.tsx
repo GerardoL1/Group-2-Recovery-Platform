@@ -28,7 +28,7 @@ export default function WeightScreen({ back = 'Profile', home = '/profile' }: { 
   const api = useApi();
   const { colors, isWide } = useTheme();
   const { data: settings } = useLoad(() => api.settings(), api);
-  const units = settings?.units ?? 'metric';
+  const units = settings?.units ?? 'imperial';
   // null until the person types, so the box shows the saved weight once it has loaded.
   const [typed, setTyped] = useState<string | null>(null);
   const text = typed ?? (settings ? weightInput(settings.weight_kg, settings.units) : '');

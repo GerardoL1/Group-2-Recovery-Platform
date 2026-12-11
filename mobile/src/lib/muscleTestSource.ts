@@ -139,7 +139,7 @@ export const demoSource: MuscleTestSource = {
 export const usbSource = makeUsbSource(changed);
 
 // The switch between the demo and the USB sensor. useMuscleTestsVersion keeps the choice between visits.
-let choice: SourceChoice = 'demo';
+let choice: SourceChoice = 'usb';
 export const sourceChoice = () => choice;
 export function setSourceChoice(c: SourceChoice) {
   if (c === choice) return;

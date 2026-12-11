@@ -23,7 +23,7 @@ export function useMuscleTestsVersion() {
   useEffect(() => {
     if (choiceLoaded) return;
     choiceLoaded = true;
-    AsyncStorage.getItem(CHOICE_KEY).then((c) => c === 'usb' && setSourceChoice('usb')).catch(() => {});
+    AsyncStorage.getItem(CHOICE_KEY).then((c) => c === 'demo' && setSourceChoice('demo')).catch(() => {});
   }, []);
   useEffect(() => {
     usbServer.url = serverUrl;

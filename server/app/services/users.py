@@ -85,7 +85,7 @@ def read_settings(user_id: str) -> dict:
         "age": user["age"],
         "training": user["training"],
         "training_days": json.loads(user["training_days"]) if user["training_days"] else [],
-        "units": user["units"] or "metric",
+        "units": user["units"] or "imperial",
         "weight_kg": user["weight_kg"],
         "name": user["name"],
     }

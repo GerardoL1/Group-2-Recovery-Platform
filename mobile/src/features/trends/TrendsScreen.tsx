@@ -34,7 +34,7 @@ export default function TrendsScreen() {
   const { data, error, loading } = useLoad(() => api.trends(range), key);
   const sweat = useLoad(() => api.sweatDaily(range), key);
   const settings = useLoad(() => api.settings(), api);
-  const units = settings.data?.units ?? 'metric';
+  const units = settings.data?.units ?? 'imperial';
 
   const rows = data?.rows ?? [];
   const latest = rows[rows.length - 1];

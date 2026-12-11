@@ -1,7 +1,6 @@
 # Layer 1 tester
 
-Tools for testing the Layer 1 preprocessing against `docs/layer1_spec.md`. A person can run them,
-and so can the Claude "layer1-tester" skill, which also invents new edge-case scenarios.
+Tools for testing the Layer 1 preprocessing against `docs/layer1_spec.md`.
 
 ```bash
 cd preprocessing

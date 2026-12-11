@@ -18,7 +18,7 @@ def run_import(**env: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_claude_code_runs_cannot_open_the_real_database(tmp_path: Path) -> None:
+def test_ai_tool_runs_cannot_open_the_real_database(tmp_path: Path) -> None:
     refused = run_import(CLAUDECODE="1")
     assert refused.returncode != 0
     assert "must not open server/platform.db" in refused.stderr

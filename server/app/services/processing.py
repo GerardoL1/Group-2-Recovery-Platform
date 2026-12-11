@@ -148,13 +148,17 @@ def snapshot_new_nights(conn, user_id: str, new_nights: list, now_utc: datetime,
     # Today shows the newest saved night, so only that one counts as shown. A history import that adds older
     # nights after it has been shown makes every one of them catch-up.
     newest = dates[-1]
+    # Imported here, since the sweat service imports this module.
+    from app.services import sweat
+
     model = get_model()
+    sweat_by_night = sweat.nightly(conn, user_id)
     rows = []
     for night in new_nights:
         if night not in dates:
             continue
         i = dates.index(night)
-        features = build_features(nights.iloc[: i + 1])
+        features = build_features(nights.iloc[: i + 1], sweat_by_night)
         result = model.score(features)
         rows.append(
             (

@@ -12,8 +12,9 @@ from pathlib import Path
 import pandas as pd
 
 from app.core.json_values import r1
-from app.readiness.model import ReadinessResult
+from app.readiness.model import Contribution, ReadinessResult
 from app.readiness.scoring import LOW_BELOW, READY_FROM, _add_up, _confidence, readiness
+from app.readiness.sweat import sweat_adjustment
 from app.readiness.usual import METRICS
 
 WEIGHTS = Path(__file__).with_name("ridge_readiness.json")
@@ -74,6 +75,20 @@ class RidgeModel:
                 points = self.per_unit * (moved[zcol] + moved.get(f"has_{zcol}", 0.0))
                 raw.append((key, label, r1(features.get(col)), points))
         contributions = _add_up(raw, score - self.average_night())
+        # Layer 3: yesterday's sweat can take off up to 5 points after the model (Joshua's rule, see its docstring).
+        adjustment = sweat_adjustment(features)
+        if adjustment:
+            with_sweat = int(round(min(100, max(0, score + adjustment))))
+            # The points it actually moved, so the rows still add up when the score hits 0.
+            contributions.append(
+                Contribution(
+                    "sweat",
+                    "Yesterday's sweat loss",
+                    r1(features.get("fluid_loss_pct_bw_1d")),
+                    float(with_sweat - score),
+                )
+            )
+            score = with_sweat
         confidence, reason = _confidence(features, n)
         return ReadinessResult(
             score=score,

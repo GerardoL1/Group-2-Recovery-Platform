@@ -51,6 +51,7 @@ def today(user_id: str):
         run = processing.last_run(conn, user_id)
         ready_through = date.fromisoformat(run["ready_through"]) if run and run["ready_through"] else None
         update_now_ok = can_update_now(conn, user_id, now, update_time, ready_through)
+        sweat_by_night = sweat.nightly(conn, user_id)
     nights = night_rows(user_id)
     model = get_model()
 
@@ -84,7 +85,7 @@ def today(user_id: str):
     message = None
     if shown < last_night:
         message = f"Last night updates at {base['update_time']}" + (", or tap Update now." if update_now_ok else ".")
-    result = model.score(build_features(nights))
+    result = model.score(build_features(nights, sweat_by_night))
     metrics = metric_rows(row)
     explainer = get_explainer()
     context = {

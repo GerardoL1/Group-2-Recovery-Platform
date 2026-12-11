@@ -47,7 +47,13 @@ FEATURE_COLUMNS = [
 ]
 
 
-def build_features(history: pd.DataFrame) -> dict:
-    """The inputs for the last night in history, as plain JSON values (missing is None, never 0)."""
+def build_features(history: pd.DataFrame, sweat: dict | None = None) -> dict:
+    """
+    The inputs for the last night in history, as plain JSON values (missing is None, never 0).
+    sweat is sweat.nightly() for the person, keyed by night. The night's sweat columns join the inputs when there are
+    any, so models that use them get the same numbers on Today, Trends and the saved snapshots.
+    """
     row = history.iloc[-1]
-    return {col: clean(row.get(col)) for col in FEATURE_COLUMNS}
+    features = {col: clean(row.get(col)) for col in FEATURE_COLUMNS}
+    night = clean(row.get("night_date"))
+    return {**features, **(sweat or {}).get(night, {})}

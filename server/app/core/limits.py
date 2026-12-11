@@ -43,6 +43,7 @@ LIMITS_BY_PATH = {
     USER + "/checkins/morning": MAX_SMALL_JSON_BYTES,
     USER + "/nights/{night_date}/feedback": MAX_SMALL_JSON_BYTES,
     USER + "/workouts": MAX_SMALL_JSON_BYTES,
+    USER + "/workouts/{workout_id}/name": MAX_SMALL_JSON_BYTES,
     USER + "/workouts/{workout_id}/rating": MAX_SMALL_JSON_BYTES,
     USER + "/workouts/{workout_id}/sweat": MAX_SMALL_JSON_BYTES,
     USER + "/muscle-tests": MAX_MUSCLE_TEST_BYTES,

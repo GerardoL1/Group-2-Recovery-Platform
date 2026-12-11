@@ -173,6 +173,9 @@ export function makeApi(serverUrl: string, userId: string) {
     /** The after-workout check-in. Rating again replaces the earlier answer. */
     rateWorkout: (id: string, body: Schemas['RatingIn']) =>
       call<Workout>(`${user}/workouts/${encodeURIComponent(id)}/rating`, json('PUT', body)),
+    /** Renames a workout added in the app. Watch workouts keep their watch name. */
+    renameWorkout: (id: string, type: string) =>
+      call<Workout>(`${user}/workouts/${encodeURIComponent(id)}/name`, json('PUT', { type })),
     /** Adds a workout, or updates it when the same id is sent again. */
     saveWorkout: (body: Schemas['WorkoutIn']) => call<Workout>(`${user}/workouts`, json('POST', body)),
     /** The workout's sweat data, or null when it has none yet. */

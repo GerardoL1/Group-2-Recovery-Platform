@@ -939,6 +939,68 @@
         }
       }
     },
+    "/api/v1/users/{user_id}/workouts/{workout_id}/name": {
+      "put": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Rename Workout",
+        "description": "Renames a workout added in the app. Watch workouts are sent again on every sync, which would undo it.",
+        "operationId": "rename_workout_api_v1_users__user_id__workouts__workout_id__name_put",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "workout_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workout Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workout"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/{user_id}/workouts/{workout_id}/rating": {
       "put": {
         "tags": [
@@ -3089,6 +3151,21 @@
           "adc"
         ],
         "title": "MuscleTestUpload"
+      },
+      "NameIn": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "NameIn"
       },
       "NixPreview": {
         "properties": {

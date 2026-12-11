@@ -38,6 +38,17 @@ class WorkoutIn(BaseModel):
         return v.strip()
 
 
+class NameIn(BaseModel):
+    type: str = Field(min_length=1, max_length=40)
+
+    @field_validator("type")
+    @classmethod
+    def not_blank(cls, v):
+        if not v.strip():
+            raise ValueError("type can't be blank")
+        return v.strip()
+
+
 class RatingIn(BaseModel):
     effort: Scale
     satisfaction: Scale | None = None

@@ -3,11 +3,12 @@
  * The patch parts of Figma's "Workout summary" (fatigue by set, muscles worked) come with Layer 2.
  */
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useApi } from '../../api/useApi';
 import { Button } from '../../components/Button';
+import { EditRow, TextEditor } from '../../components/Editors';
 import { ListRow } from '../../components/ListRow';
 import { LiveText } from '../../components/LiveText';
 import { Notice } from '../../components/Notice';
@@ -50,6 +51,8 @@ export default function WorkoutScreen() {
   const { workoutId } = useLocalSearchParams<{ workoutId: string }>();
   // Load again when the tester or the workout changes.
   const key = useMemo(() => ({ api, workoutId }), [api, workoutId]);
+  const [naming, setNaming] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
   const { data, loading, error, reload } = useLoad(async () => {
     // Sweat data failing on its own shouldn't hide the workout, so its error is kept separately.
     const sweatLoad = api.workoutSweat(workoutId).then(
@@ -78,6 +81,17 @@ export default function WorkoutScreen() {
   const mins = duration(w.duration_min).split(' ');
   const otherWarnings = s ? s.warnings.filter((x) => !x.startsWith("Nix didn't pick up any sweat")) : [];
   const rehydrate = s && s.rehydrate_ml !== null ? about(s.rehydrate_ml, units) : null;
+  async function rename(text: string) {
+    if (!text) return setNameError('Type a name, like Run or Leg day.');
+    try {
+      await api.renameWorkout(w.id, text);
+      setNameError(null);
+      setNaming(false);
+      reload();
+    } catch (e) {
+      setNameError(errorText(e));
+    }
+  }
 
   return (
     <Page>
@@ -92,6 +106,13 @@ export default function WorkoutScreen() {
         </View>
         {/* The after-workout check-in. Shown here only, not on the workout lists. */}
         <Panel style={styles.space16}>
+          {/* Watch workouts come back with every sync, so only ones added here can be renamed */}
+          {w.source === 'apple_health' ? null : (
+            <EditRow label="Name" value={w.type} open={naming} error={nameError}
+              onToggle={() => { setNaming(!naming); setNameError(null); }}>
+              <TextEditor initial={w.type} label="Workout name" placeholder="Run, Leg day…" onSave={rename} />
+            </EditRow>
+          )}
           <ListRow label="How was it?" value={ratingText(w)}
             onPress={() => router.push({ pathname: '/train/workout/[workoutId]/rate', params: { workoutId: w.id } })} />
         </Panel>

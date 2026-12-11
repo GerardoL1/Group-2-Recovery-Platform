@@ -34,6 +34,7 @@ def test_the_real_limits():
         USER + "/checkins/morning",
         USER + "/nights/{night_date}/feedback",
         USER + "/workouts",
+        USER + "/workouts/{workout_id}/name",
         USER + "/workouts/{workout_id}/rating",
         USER + "/workouts/{workout_id}/sweat",
         USER + "/sweat/nix/preview",

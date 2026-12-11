@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException, Query
 from app.core import db
 from app.core.urls import USER
 from app.routers.checkins import CLOCK_SLACK_MS
-from app.schemas.workouts import RatingIn, Workout, WorkoutIn
+from app.schemas.workouts import NameIn, RatingIn, Workout, WorkoutIn
 from app.services import processing
 from app.services.time_checks import local_time, require_time
 from app.services.users import require_user
@@ -93,6 +93,17 @@ def list_workouts(user_id: str, days: int = Query(28, ge=1, le=366)):
 def get_workout(user_id: str, workout_id: str):
     with db.connect() as conn:
         require_user(conn, user_id)
+        return workout_reply(_get(conn, user_id, workout_id))
+
+
+@router.put("/{workout_id}/name", response_model=Workout)
+def rename_workout(user_id: str, workout_id: str, body: NameIn):
+    """Renames a workout added in the app. Watch workouts are sent again on every sync, which would undo it."""
+    with db.connect() as conn:
+        require_user(conn, user_id)
+        if _get(conn, user_id, workout_id)["source"] == "apple_health":
+            raise HTTPException(400, "Apple Watch workouts keep the name from the watch.")
+        conn.execute("UPDATE workouts SET type = ? WHERE user_id = ? AND id = ?", (body.type, user_id, workout_id))
         return workout_reply(_get(conn, user_id, workout_id))
 
 

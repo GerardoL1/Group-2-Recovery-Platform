@@ -180,6 +180,28 @@ def workout(u, wid, start, minutes, **extra):
     return client.post(f"{u}/workouts", json=body)
 
 
+def test_a_workout_added_in_the_app_can_be_renamed():
+    u = user("rename_person")
+    start = local_ms(2025, 10, 8, 18, 10)
+    workout(u, "w1", start, 45, type="Other")
+    r = client.put(f"{u}/workouts/w1/name", json={"type": "  Tempo run "})
+    assert r.status_code == 200 and r.json()["type"] == "Tempo run"
+    assert client.get(f"{u}/workouts/w1").json()["type"] == "Tempo run"
+    # Blank, too long or missing workouts are refused, and the name stays
+    assert client.put(f"{u}/workouts/w1/name", json={"type": "   "}).status_code == 422
+    assert client.put(f"{u}/workouts/w1/name", json={"type": "x" * 41}).status_code == 422
+    assert client.put(f"{u}/workouts/nope/name", json={"type": "Run"}).status_code == 404
+    assert client.get(f"{u}/workouts/w1").json()["type"] == "Tempo run"
+
+
+def test_a_watch_workout_keeps_its_watch_name():
+    u = user("rename_watch_person")
+    workout(u, "hk1", local_ms(2025, 10, 8, 7, 0), 30, source="apple_health", type="Running")
+    r = client.put(f"{u}/workouts/hk1/name", json={"type": "Easy run"})
+    assert r.status_code == 400 and "watch" in r.json()["detail"]
+    assert client.get(f"{u}/workouts/hk1").json()["type"] == "Running"
+
+
 def test_a_rated_workout_has_a_training_load():
     u = user("workout_person")
     start = local_ms(2025, 10, 8, 18, 10)

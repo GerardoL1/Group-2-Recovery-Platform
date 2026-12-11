@@ -6,8 +6,8 @@ Chrome or Edge (Web Serial), uploads each test to the server, and the server wor
 You need: the Arduino Uno and its USB cable, the Muscle Sensor V3 with its two 9 V batteries, electrode pads,
 a multimeter, and Chrome or Edge.
 
-> **Before the first test:** the server's `main.py` has to include the muscle test endpoints. That file belongs
-> to the Layer 1 tab. Until it's added, uploads get "Not Found". The sensor check page (step 4) works without it.
+The Muscle Sensor V3 doesn't give a raw EMG signal, which is one of our known limitations (see the main README).
+No sensor? Recordings can also be uploaded as a .zip (step 6).
 
 ## 1. Upload the sketch
 
@@ -27,18 +27,20 @@ Wiring: sensor **SIG to A0**, sensor **GND to GND**. The sensor's +Vs and -Vs go
 
 ## 3. Start the server and the app
 
+Install both first if you haven't (main README, step 3). Then, from the project folder:
+
 Command Prompt window 1, the server:
 
 ```bash
-cd C:\Users\gerar\Downloads\recovery-platform_layer2-usb\server
-C:\Users\gerar\Downloads\recovery-platform_2026-10-08\server\.venv\Scripts\activate
+cd server
+.venv\Scripts\activate
 uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 Command Prompt window 2, the app:
 
 ```bash
-cd C:\Users\gerar\Downloads\recovery-platform_layer2-usb\mobile
+cd mobile
 npx expo start --web
 ```
 
@@ -63,19 +65,32 @@ tester name (for example `tester1`) and click **Use this tester**.
 
 ## 5. A full test
 
-1. **Muscles** tab > **Start a muscle test**. Follow the placement step.
+1. **Muscles** tab > **Start a muscle test**. Pick the muscle (quads, biceps, triceps, chest or back) and the side,
+   then follow the placement steps.
 2. On **Check the signal**, if it says **Connect the sensor**, connect it. Tighten three times and watch the signal.
-3. **Start the muscle test**: rest for 2 seconds, hold for 6 seconds, then relax for 2 seconds.
+3. **Start the hold**: rest for 2 seconds, hold for 6 seconds, then relax for 2 seconds.
 4. You should see **Before test saved**. Click **Start a workout**, pick **Leg day**, **Go train**.
 5. **Train > Log a workout**: the name and date are filled in. Add a start time after the before test, a length,
    check your before test is picked under **Muscle test before this workout**, and **Save workout**.
 6. On the workout summary, under **Muscle tests**, click **Do the after test** and do the same hold.
-7. The result shows the % change. Back on the workout summary, the Muscle tests section shows the same %, and the
-   **Muscles** tab shows your quads' state.
+7. The result shows how that muscle is recovering. The workout summary's Muscle tests section and the **Muscles**
+   tab show it too.
 
-A % right after a light workout can be small or even negative. That's fine for a first test.
+A light workout can barely change the result. That's fine for a first test.
 
-## 6. Quick failure tests
+## 6. Upload a recording instead
+
+A recording made away from the app can be uploaded as a .zip of CSV files (`sample_index,elapsed_us,adc_value`,
+10 seconds at 1,000 a second).
+
+1. Start a muscle test as in step 5. On **Check the signal**, click **Upload a recording instead**. On the test
+   screen it's **Upload a recording (.zip)**.
+2. Pick the .zip. If it holds more than one recording, pick which one.
+3. **Recorded at** comes from the zip, and **Hold length** defaults to 6 seconds. Both can be changed. Save.
+
+`preprocessing/sample_data/demo/` has a before and an after recording to try it with.
+
+## 7. Quick failure tests
 
 | Do this | You should see |
 |---|---|
@@ -84,7 +99,7 @@ A % right after a light workout can be small or even negative. That's fine for a
 | Open `http://localhost:8081/muscles/connect` in Safari or Firefox | **Browser not supported**, "Use Chrome or Edge on a computer." |
 | Leave the Serial Monitor open, then click Connect | **No sensor found** |
 
-## 7. If something fails, send back
+## 8. If something fails, send back
 
 | What | Where to find it |
 |---|---|

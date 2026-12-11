@@ -821,6 +821,9 @@ export interface components {
             source: "device";
             planned: components["schemas"]["Planned"] | null;
             stats: components["schemas"]["SignalStats"];
+            signal_mode: "envelope" | "raw_emg";
+            recovery_score?: number | null;
+            recovery_note?: string | null;
         };
         /**
          * MuscleTestChange
@@ -863,6 +866,7 @@ export interface components {
             workout_id?: string | null;
             /** Before Test Id */
             before_test_id?: string | null;
+            signal_mode?: "envelope" | "raw_emg";
             /** Time Us */
             time_us: number[];
             /** Adc */

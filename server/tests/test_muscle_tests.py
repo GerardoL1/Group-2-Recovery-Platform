@@ -205,3 +205,23 @@ def test_an_upload_over_the_size_limit_gets_a_413():
         person("mt_big"), content=b"{" + b" " * (4 * 1024 * 1024) + b"}", headers={"Content-Type": "application/json"}
     )
     assert r.status_code == 413
+
+
+def test_raw_emg_model_upload_and_reload():
+    from scipy.signal import butter, sosfilt
+    url = person('raw_model_demo')
+    def raw(test_id, when, scale, **kw):
+        rng = np.random.default_rng(12)
+        t = np.arange(10000)
+        noise = sosfilt(butter(4,[30,180],fs=1000,btype='bandpass',output='sos'),rng.normal(size=10000))
+        x = 512 + rng.normal(0,2,10000) + noise*scale*((t>=2000)&(t<8000))
+        return body(test_id,when,signal_mode='raw_emg',device='Verified raw EMG output',time_us=(t*1000).tolist(),adc=np.round(x).astype(int).tolist(),**kw)
+    b=client.post(url,json=raw('raw-before','before',50)); assert b.status_code==200,b.text
+    assert b.json()['quality_ok'],b.text
+    assert 10<=b.json()['recovery_score']<=100
+    a=client.post(url,json=raw('raw-after','after',65,before_test_id='raw-before')); assert a.status_code==200,a.text
+    assert a.json()['quality_ok'],a.text
+    assert 10<=a.json()['recovery_score']<=100
+    assert a.json()['vs_before_pct'] is None
+    assert any(x['id']=='raw-after' and x['recovery_score']==a.json()['recovery_score'] for x in client.get(url).json())
+    bad=client.post(url,json=raw('raw-wrong','after',65,before_test_id='raw-before',muscle='biceps')); assert bad.status_code==400

@@ -27,6 +27,7 @@ class MuscleTestUpload(BaseModel):
     workout_id: Id | None = None
     before_test_id: Id | None = None  # the before test an after or next-morning test compares to
     # The raw sensor stream: Arduino micros() and the 10-bit reading, one pair per sample.
+    signal_mode: Literal["envelope", "raw_emg"] = "envelope"
     time_us: list[int]
     adc: list[int]
 
@@ -82,3 +83,6 @@ class MuscleTest(BaseModel):
     source: Literal["device"] = "device"
     planned: Planned | None
     stats: SignalStats
+    signal_mode: Literal["envelope", "raw_emg"] = "envelope"
+    recovery_score: float | None = None
+    recovery_note: str | None = None

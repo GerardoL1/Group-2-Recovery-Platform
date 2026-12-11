@@ -1,0 +1,11 @@
+{
+  "recordings": 108,
+  "usable_recordings": 69,
+  "strict_qc_pass": 33,
+  "observations": 30,
+  "participants": 6,
+  "real_survey_observations": 1,
+  "mae_1_10": 1.012176752090454,
+  "rmse_1_10": 1.3714781573458459,
+  "mean_baseline_mae": 1.4547353730542134
+}

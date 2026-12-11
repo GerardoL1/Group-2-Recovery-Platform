@@ -81,7 +81,7 @@ export function WorkoutMuscleTests({ workoutId, startLocal }: { workoutId: strin
           style={buttonStyle} onPress={() => open(s.next_due!)} />
       ) : null}
       <Text variant="bodySmall" color="textSecondary" style={styles.note}>
-        Fatigue = how much harder your quads had to work to hold the same position after your workout.
+        {s.before?.signal_mode === 'raw_emg' ? 'Experimental scores are trained on synthetic data, not a clearance to exercise.' : 'Fatigue = how much harder your quads had to work to hold the same position after your workout.'}
       </Text>
       <DemoNote show={isDemo(tests)} />
     </View>

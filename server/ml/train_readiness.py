@@ -1,6 +1,6 @@
 """
 Trains the Layer 1 readiness model: how much better or worse than usual someone feels the day after a night.
-Ported from Joshua's notebook (branch Layer1/Layer3-Model-Training) and kept to his method: median fill,
+Ported from Joshua's notebook (ridge_notebook.ipynb, next to this file) and kept to his method: median fill,
 scaling, Ridge, "has this reading" flags, alpha tuned in nested folds that keep each person's nights together,
 so the scores below are for people the model never saw.
 

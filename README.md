@@ -84,8 +84,8 @@ Every Python version is pinned in `server/requirements.txt` and `preprocessing/r
 The commands are for Windows Command Prompt. On Mac or Linux, use `python3` and `source .venv/bin/activate`.
 
 ```bash
-git clone https://github.com/GerardoL1/Wearable-Integration-.git
-cd Wearable-Integration-
+git clone https://github.com/GerardoL1/Group-2-Recovery-Platform.git
+cd Group-2-Recovery-Platform
 ```
 
 **Server:**

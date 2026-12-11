@@ -86,3 +86,12 @@ class MuscleTest(BaseModel):
     signal_mode: Literal["envelope", "raw_emg"] = "envelope"
     recovery_score: float | None = None
     recovery_note: str | None = None
+
+
+class ZipRecording(BaseModel):
+    """One recording found in an uploaded zip, before it's saved."""
+
+    name: str
+    recorded_at: str  # the file's own time in the zip
+    seconds: float
+    samples: int

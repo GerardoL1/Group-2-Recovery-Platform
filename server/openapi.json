@@ -1488,6 +1488,116 @@
         }
       }
     },
+    "/api/v1/users/{user_id}/muscle-tests/zip/preview": {
+      "post": {
+        "tags": [
+          "muscle tests"
+        ],
+        "summary": "Preview Muscle Zip",
+        "description": "Lists the recordings in a zip, so the app can ask which one when there's more than one. Saves nothing.",
+        "operationId": "preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ZipRecording"
+                  },
+                  "title": "Response Preview Muscle Zip Api V1 Users  User Id  Muscle Tests Zip Preview Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{user_id}/muscle-tests/zip": {
+      "post": {
+        "tags": [
+          "muscle tests"
+        ],
+        "summary": "Upload Muscle Zip",
+        "description": "Saves one recording from the zip as a muscle test, processed the same way as a live one.",
+        "operationId": "upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MuscleTest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/{user_id}/muscle-tests/{test_id}": {
       "patch": {
         "tags": [
@@ -1810,6 +1920,60 @@
           "file"
         ],
         "title": "Body_create_import_api_v1_users__user_id__imports_post"
+      },
+      "Body_preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_muscle_zip_api_v1_users__user_id__muscle_tests_zip_preview_post"
+      },
+      "Body_upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "test": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Test",
+            "description": "The test's details as JSON, like the live upload"
+          },
+          "recording": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording"
+          },
+          "hold_seconds": {
+            "type": "number",
+            "maximum": 60.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Hold Seconds",
+            "default": 6
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "test"
+        ],
+        "title": "Body_upload_muscle_zip_api_v1_users__user_id__muscle_tests_zip_post"
       },
       "Contribution": {
         "properties": {
@@ -4859,6 +5023,35 @@
           "type"
         ],
         "title": "WorkoutIn"
+      },
+      "ZipRecording": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "recorded_at": {
+            "type": "string",
+            "title": "Recorded At"
+          },
+          "seconds": {
+            "type": "number",
+            "title": "Seconds"
+          },
+          "samples": {
+            "type": "integer",
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "recorded_at",
+          "seconds",
+          "samples"
+        ],
+        "title": "ZipRecording",
+        "description": "One recording found in an uploaded zip, before it's saved."
       }
     }
   }

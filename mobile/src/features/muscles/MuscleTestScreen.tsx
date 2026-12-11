@@ -23,12 +23,14 @@ import {
   scheduleFor, Side, STEP, TEST_SETUP, TestWhen,
 } from '../../lib/muscleTests';
 import { dateValue, WORKOUT_PICKS } from '../../lib/logWorkout';
+import { canPickFile, pickFile } from '../../lib/pickFile';
 import { signalQuality } from '../../lib/usbSerial';
 import { errorText } from '../../lib/useLoad';
 import { useSession } from '../../state/session';
 import { DateTimeField } from '../train/DateTimeField';
 import { Box } from '../train/LogWorkoutScreen';
 import { DemoNote, LiveSignal, ScheduleRows, usePreviewSignal } from './parts';
+import { MuscleZipUpload } from './MuscleZipUpload';
 import { useMuscleTestsVersion, useUsbSensor } from './useMuscleTests';
 
 const TITLE: Record<TestWhen, string> = { before: 'Before your workout', after: 'After your workout', next_morning: 'The next morning' };
@@ -67,7 +69,8 @@ export default function MuscleTestScreen() {
   const side: Side = before?.side ?? (params.side === 'right' ? 'right' : 'left');
   const name = muscleSaid(muscle);
 
-  const [phase, setPhase] = useState<'ready' | 'holding' | 'saving' | 'done' | 'plan' | 'lost' | 'failed'>('ready');
+  const [phase, setPhase] = useState<'ready' | 'holding' | 'saving' | 'done' | 'plan' | 'lost' | 'failed' | 'upload'>('ready');
+  const [zip, setZip] = useState<Blob | null>(null);
   const [failure, setFailure] = useState('');
   // The plan step after a before test: only what and when, since times and sweat come after training.
   const [planName, setPlanName] = useState('');
@@ -91,16 +94,24 @@ export default function MuscleTestScreen() {
     stop.current = source.startHold((s) => setSamples((prev) => [...prev.slice(-150), s]), async () => {
       setPhase('saving');
       try {
-        const test = await source.finishHold(when, userId, workoutId, muscle, side);
-        // A weak signal gives a number nobody should trust, so it isn't kept as a result.
-        if (test.quality_ok) await source.save(test);
-        setResult(test);
-        setPhase('done');
+        await keep(await source.finishHold(when, userId, workoutId, muscle, side));
       } catch (e) {
         setFailure(errorText(e));
         setPhase('failed');
       }
     }, () => setPhase('lost'));
+  }
+  async function keep(test: MuscleTest) {
+    // A weak signal gives a number nobody should trust, so it isn't kept as a result.
+    if (test.quality_ok) await source.save(test);
+    setResult(test);
+    setPhase('done');
+  }
+  async function chooseZip() {
+    const file = await pickFile('.zip,application/zip');
+    if (!file) return;
+    setZip(file);
+    setPhase('upload');
   }
   function cancel() {
     stop.current?.();
@@ -149,6 +160,23 @@ export default function MuscleTestScreen() {
         )}
         <Button title="Stop the test" kind="text" style={styles.space24} onPress={cancel} />
       </View>
+      </Page>
+    );
+  }
+
+  if (phase === 'upload' && zip) {
+    return (
+      <Page>
+        <View style={styles.column}>
+          <StepBar label={step} step={STEP[when]} />
+          <Text variant="greeting" accessibilityRole="header">Upload a recording</Text>
+          <Text variant="body" color="textSecondary" style={styles.space8}>
+            {`A zip from the sensor with one 6-second test in it, saved as your ${when.replace('_', '-')} test.`}
+          </Text>
+          <MuscleZipUpload file={zip} when={when} workoutId={workoutId} muscle={muscle} side={side}
+            onSaved={(test) => keep(test).catch((e) => { setFailure(errorText(e)); setPhase('failed'); })}
+            onCancel={() => setPhase('ready')} />
+        </View>
       </Page>
     );
   }
@@ -332,6 +360,8 @@ export default function MuscleTestScreen() {
       <View style={styles.actions}>
         {!source.canRecord ? null : source.connected ? <Button title="Start the hold" onPress={start} />
           : <Button title="Connect the sensor" onPress={() => router.push('/muscles/connect')} />}
+        {/* Works without the sensor plugged in, for tests recorded away from the app. */}
+        {usb && canPickFile ? <Button title="Upload a recording (.zip)" kind="secondary" onPress={chooseZip} /> : null}
         <Button title="Skip this test" kind="text" onPress={() => leave(workoutId
           ? { pathname: '/train/workout/[workoutId]', params: { workoutId } } : '/muscles')} />
       </View>

@@ -19,6 +19,7 @@ import { Text } from '../../components/Text';
 import { Notice } from '../../components/Notice';
 import { muscleTestSource } from '../../lib/muscleTestSource';
 import { Side, TEST_MUSCLES, TestMuscle } from '../../lib/muscleTests';
+import { canPickFile } from '../../lib/pickFile';
 import { signalQuality } from '../../lib/usbSerial';
 import { DemoNote, LiveSignal, usePreviewSignal } from './parts';
 import { useMuscleTestsVersion, useUsbSensor } from './useMuscleTests';
@@ -98,6 +99,11 @@ export default function MuscleSetupScreen() {
         {!muscleTestSource.canRecord ? null : muscleTestSource.connected ? (
           <Button title="Start the muscle test" onPress={() => router.replace({ pathname: '/muscles/test', params: { when: 'before', muscle, side } })} />
         ) : <Button title="Connect the sensor" onPress={() => router.push('/muscles/connect')} />}
+        {/* Recorded away from the app, so no sensor is needed here. */}
+        {usb && canPickFile && !muscleTestSource.connected ? (
+          <Button title="Upload a recording instead" kind="secondary"
+            onPress={() => router.replace({ pathname: '/muscles/test', params: { when: 'before', muscle, side } })} />
+        ) : null}
         <Button title="Place it again" kind="text" onPress={() => setStep(2)} />
       </View>
     </View>

@@ -39,8 +39,12 @@ def test_the_real_limits():
         USER + "/sweat/nix/preview",
         USER + "/sweat/nix",
         USER + "/muscle-tests",
+        USER + "/muscle-tests/zip",
+        USER + "/muscle-tests/zip/preview",
         USER + "/muscle-tests/{test_id}",
     }
+    # The zip upload gets its own limit, not the tiny one for changing a test
+    assert limits.limit_for("/api/v1/users/sam/muscle-tests/zip")[1] == limits.MAX_MUSCLE_ZIP_BYTES
     assert limits.limit_for("/api/v1/users/sam/imports") == (USER + "/imports", limits.MAX_EXPORT_UPLOAD_BYTES)
     assert limits.limit_for("/api/v1/users/sam/readings/shortcuts") == (
         USER + "/readings/shortcuts",

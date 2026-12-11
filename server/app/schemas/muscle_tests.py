@@ -1,4 +1,4 @@
-"""Muscle tests (Layer 2): one 30-second wall sit recorded by the USB sensor, uploaded raw and processed here."""
+"""Muscle tests (Layer 2): one 6-second hold recorded by the USB sensor, uploaded raw and processed here."""
 
 from typing import Annotated, Literal
 

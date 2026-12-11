@@ -19,10 +19,9 @@ import { StepBar } from '../../components/SetupFrame';
 import { Text } from '../../components/Text';
 import { demoSettings, muscleTestSource as source } from '../../lib/muscleTestSource';
 import {
-  HOLD_SECONDS, LiveSample, MuscleTest, pctText, REST_SECONDS, scheduleFor, STEP, TEST_SETUP, TestWhen,
+  HOLD_SECONDS, LiveSample, MuscleTest, pctText, RELAX_SECONDS, REST_SECONDS, scheduleFor, STEP, TEST_SETUP, TestWhen,
 } from '../../lib/muscleTests';
 import { dateValue, WORKOUT_PICKS } from '../../lib/logWorkout';
-import { RAW_EMG_MODE } from '../../lib/usbMuscleTestSource';
 import { signalQuality } from '../../lib/usbSerial';
 import { errorText } from '../../lib/useLoad';
 import { useSession } from '../../state/session';
@@ -33,7 +32,7 @@ import { useMuscleTestsVersion, useUsbSensor } from './useMuscleTests';
 
 const TITLE: Record<TestWhen, string> = { before: 'Before your workout', after: 'After your workout', next_morning: 'The next morning' };
 const INTRO: Record<TestWhen, string> = {
-  before: 'A 30-second hold shows how fresh your quads are. Do it after your warm-up.',
+  before: 'A 6-second hold shows how fresh your quads are. Do it after your warm-up.',
   after: 'The same hold as before your workout. Do it within 5 minutes of your last set.',
   next_morning: 'The same hold again, before 10 am, to see how your quads recovered.',
 };
@@ -106,12 +105,11 @@ export default function MuscleTestScreen() {
 
   if (phase === 'holding') {
     const t = samples.length ? samples[samples.length - 1].t_ms / 1000 : 0;
-    const raw = usb && RAW_EMG_MODE;
-    const rest = raw ? 2 : REST_SECONDS;
-    const hold = raw ? 6 : HOLD_SECONDS;
-    const releasing = raw && t >= 8;
+    const rest = REST_SECONDS;
+    const hold = HOLD_SECONDS;
+    const releasing = t >= rest + hold;
     const resting = t < rest;
-    const left = releasing ? 10-t : resting ? rest-t : rest+hold-t;
+    const left = releasing ? rest + hold + RELAX_SECONDS - t : resting ? rest - t : rest + hold - t;
     return (
       <Page>
         <View style={styles.column}>
@@ -120,7 +118,7 @@ export default function MuscleTestScreen() {
         <FadeIn key={resting ? 'rest' : 'hold'}>
           <Text variant="greeting" accessibilityRole="header">{releasing ? 'Relax' : resting ? 'Rest first' : 'Hold still'}</Text>
           <Text variant="body" color="textSecondary" style={styles.space8}>
-            {releasing ? 'Release the contraction.' : resting ? 'Stay relaxed. The hold starts in a moment.' : 'Keep your knees at 90° and breathe normally.'}
+            {releasing ? 'Release the contraction.' : resting ? 'Stay relaxed. The hold starts in a moment.' : 'Tighten the muscle and keep it tight. Breathe normally.'}
           </Text>
           <View style={styles.space24}>
             <Text variant="bodySmall" color="textSecondary">{resting ? 'Hold starts in' : 'Time left'}</Text>
@@ -140,7 +138,7 @@ export default function MuscleTestScreen() {
         </FadeIn>
         <View style={styles.space24}><LiveSignal samples={samples} /></View>
         {resting ? null : (
-          <Text variant="bodySmall" color="textSecondary" style={styles.space12}>{raw ? '10-second raw EMG test.' : 'The test stops on its own after 30 seconds.'}</Text>
+          <Text variant="bodySmall" color="textSecondary" style={styles.space12}>The test stops on its own after 10 seconds.</Text>
         )}
         <Button title="Stop the test" kind="text" style={styles.space24} onPress={cancel} />
       </View>
@@ -187,7 +185,7 @@ export default function MuscleTestScreen() {
         <View style={styles.column}>
         <StepBar label={step} step={STEP[when]} />
         <Text variant="greeting" accessibilityRole="header">{TITLE[when]}</Text>
-        <Text variant="body" color="textSecondary" style={styles.space8}>{usb && RAW_EMG_MODE ? 'Experimental raw EMG: rest 2 seconds, hold 6 seconds, relax 2 seconds.' : INTRO[when]}</Text>
+        <Text variant="body" color="textSecondary" style={styles.space8}>{INTRO[when]}</Text>
         <View style={styles.space16}>
           <Notice type="warning" label="Signal was weak" live
             action={{ label: 'Try the test again', onPress: () => setPhase('ready') }}>
@@ -301,7 +299,7 @@ export default function MuscleTestScreen() {
         <View style={styles.column}>
       <StepBar label={step} step={STEP[when]} />
       <Text variant="greeting" accessibilityRole="header">{TITLE[when]}</Text>
-      <Text variant="body" color="textSecondary" style={styles.space8}>{usb && RAW_EMG_MODE ? 'Experimental raw EMG: rest 2 seconds, hold 6 seconds, relax 2 seconds.' : INTRO[when]}</Text>
+      <Text variant="body" color="textSecondary" style={styles.space8}>{INTRO[when]}</Text>
       {usb && !source.canRecord ? (
         <View style={styles.space16}>
           <Notice type="info" label="Muscle tests need the computer">
@@ -314,7 +312,7 @@ export default function MuscleTestScreen() {
             <LiveSignal samples={preview} quality={usb ? (source.connected ? signalQuality(sensor.stats) : 'Not connected') : 'Good'} />
           </View>
           <Text variant="bodySmall" color="textSecondary" style={styles.space12}>
-            {usb && RAW_EMG_MODE ? 'Rest 2 seconds, hold 6 seconds, then relax 2 seconds.' : 'Rest for 5 seconds, then hold still until the timer ends.'}
+            Rest 2 seconds, hold 6 seconds, then relax 2 seconds.
           </Text>
         </>
       )}
@@ -322,7 +320,7 @@ export default function MuscleTestScreen() {
         <ListRow label="Position" value={TEST_SETUP.position} />
         <ListRow label="Load" value={TEST_SETUP.load} />
         <ListRow label="Patch" value="Left quads, marked spot" />
-        <ListRow label="Hold" value={`${usb && RAW_EMG_MODE ? 6 : HOLD_SECONDS} seconds`} />
+        <ListRow label="Hold" value={`${HOLD_SECONDS} seconds`} />
       </Panel>
       <View style={styles.actions}>
         {!source.canRecord ? null : source.connected ? <Button title="Start the hold" onPress={start} />

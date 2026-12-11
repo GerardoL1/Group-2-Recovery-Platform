@@ -4,7 +4,7 @@
  * reload, nothing goes to the server). The USB source is in usbMuscleTestSource.ts.
  */
 import {
-  demoLevel, HOLD_SECONDS, LiveSample, localIso, MuscleTest, REST_SECONDS, TEST_SETUP, TestSource, TestWhen,
+  demoLevel, HOLD_SECONDS, LiveSample, localIso, MuscleTest, RELAX_SECONDS, REST_SECONDS, TEST_SETUP, TestSource, TestWhen,
 } from './muscleTests';
 import { makeUsbSource } from './usbMuscleTestSource';
 
@@ -39,8 +39,8 @@ export type SourceChoice = 'demo' | 'usb';
 const DEMO_PCT: Record<TestWhen, number | null> = { before: null, after: 21, next_morning: 8 };
 export const demoSettings = { weakSignal: false };
 
-/** The whole test lasts the rest plus the hold, then stops by itself. */
-export const TEST_MS = (REST_SECONDS + HOLD_SECONDS) * 1000;
+/** The whole test lasts the rest, the hold and the relax, then stops by itself. */
+export const TEST_MS = (REST_SECONDS + HOLD_SECONDS + RELAX_SECONDS) * 1000;
 const SAMPLE_MS = 20; // 50 a second, enough to draw
 
 const DEMO_TESTER = 'demo-sam';

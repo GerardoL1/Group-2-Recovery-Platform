@@ -1,5 +1,5 @@
 /**
- * Layer 2 data contract: the EMG muscle tests (a 30-second wall sit before a workout, after it, and the next
+ * Layer 2 data contract: the EMG muscle tests (a 6-second hold before a workout, after it, and the next
  * morning) and the pure logic the screens need. No imports, so scripts/check-convert.js can test it.
  * Fatigue is how much higher the muscle signal is during the hold than in the before test.
  */
@@ -41,9 +41,11 @@ export type MuscleTestSchedule = {
 /** One point of the live signal while holding, about 50 a second. level is 0 to 1. */
 export type LiveSample = { t_ms: number; level: number };
 
-export const HOLD_SECONDS = 30;
-export const REST_SECONDS = 5;
-export const TEST_SETUP = { position: 'Wall sit, knees at 90°', load: 'Body weight' };
+// The raw EMG test: rest 2 s, hold 6 s, relax 2 s
+export const HOLD_SECONDS = 6;
+export const REST_SECONDS = 2;
+export const RELAX_SECONDS = 2;
+export const TEST_SETUP = { position: 'Same position each test', load: 'Body weight' };
 // A before test linked to a workout has to be from this long before it started, at most.
 export const LINK_WINDOW_HOURS = 4;
 const NEXT_MORNING_BY_HOUR = 10;
@@ -160,12 +162,12 @@ export function todaysPlan(tests: MuscleTest[], date: string): { name: string; d
 export const isDemo = (tests: (MuscleTest | undefined)[]) => tests.some((t) => t?.source === 'demo');
 
 /**
- * The fake signal for the demo: quiet during the 5 s rest, a rise when the hold starts, then a slow upward
- * drift as the muscle tires. noise is a 0 to 1 random number, passed in so tests are repeatable.
+ * The fake signal for the demo: quiet during the rest, a rise when the hold starts, a slow upward drift as the
+ * muscle tires, then quiet again when relaxing. noise is a 0 to 1 random number, so tests are repeatable.
  */
 export function demoLevel(t_ms: number, noise: number, drift = 0.25): number {
   const s = t_ms / 1000;
-  if (s < REST_SECONDS) return 0.05 + noise * 0.04;
+  if (s < REST_SECONDS || s >= REST_SECONDS + HOLD_SECONDS) return 0.05 + noise * 0.04;
   const into = s - REST_SECONDS;
   const rise = Math.min(1, into / 1.5);
   return Math.min(1, 0.35 * rise + drift * (into / HOLD_SECONDS) + noise * 0.08);

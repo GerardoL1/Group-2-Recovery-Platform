@@ -65,7 +65,7 @@ tester name (for example `tester1`) and click **Use this tester**.
 
 1. **Muscles** tab > **Start a muscle test**. Follow the placement step.
 2. On **Check the signal**, if it says **Connect the sensor**, connect it. Tighten three times and watch the signal.
-3. **Start the muscle test**: rest for 5 seconds, then hold the wall sit for 30 seconds.
+3. **Start the muscle test**: rest for 2 seconds, hold for 6 seconds, then relax for 2 seconds.
 4. You should see **Before test saved**. Click **Start a workout**, pick **Leg day**, **Go train**.
 5. **Train > Log a workout**: the name and date are filled in. Add a start time after the before test, a length,
    check your before test is picked under **Muscle test before this workout**, and **Save workout**.

@@ -45,7 +45,7 @@ export default function MusclesScreen() {
           No muscle tests yet.
         </Text>
         <Text variant="body" color="textSecondary" style={styles.text}>
-          Do a 30-second muscle test before and after a workout, and again the next morning, to see how each muscle
+          Do a 6-second muscle test before and after a workout, and again the next morning, to see how each muscle
           is recovering. Muscles you don’t test show up here as estimates.
         </Text>
         <View style={styles.actions}><Button title="Start a muscle test" onPress={start} /></View>

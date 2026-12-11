@@ -136,11 +136,12 @@ const checks = {
     assert.deepStrictEqual([r.level, mt.readyText(r, new Date(2026, 9, 5, 8, 0))], ['ready', 'Ready now']);
     assert.strictEqual(mt.recoveryOf(mt.scheduleFor([t('before', '2026-09-29T18:05', null)]), night), null);
   },
-  'the hold signal rises when the hold starts and the test lasts 35 seconds': () => {
-    assert.ok(mt.demoLevel(2000, 0.5) < 0.1);
-    assert.ok(mt.demoLevel(10000, 0.5) > 0.3);
-    assert.ok(mt.demoLevel(34000, 0.5) > mt.demoLevel(10000, 0.5));
-    assert.strictEqual(ms.TEST_MS, 35000);
+  'the signal rises for the 6-second hold, drops when relaxing, and the test lasts 10 seconds': () => {
+    assert.ok(mt.demoLevel(1000, 0.5) < 0.1);
+    assert.ok(mt.demoLevel(4000, 0.5) > 0.3);
+    assert.ok(mt.demoLevel(7500, 0.5) > mt.demoLevel(4000, 0.5));
+    assert.ok(mt.demoLevel(9000, 0.5) < 0.1);
+    assert.strictEqual(ms.TEST_MS, 10000);
   },
   'a logged workout reports every problem at once': () => {
     const now = new Date(2026, 9, 1, 8, 30);

@@ -37,7 +37,7 @@ results.
 | `server/app/readiness/` | Layer 1 readiness score: the trained Ridge model (`ridge_readiness.json`), the sweat adjustment and the explanation text |
 | `server/app/muscle_recovery/` | Layer 2 EMG processing (filtering, contraction detection, quality checks, 8 features) and the XGBoost recovery model |
 | `server/app/services/` | Data import (Apple Health, Nix files, EMG .zip), nightly processing, sweat and hydration |
-| `server/ml/` | Training script for the readiness model |
+| `server/ml/` | Training script for the readiness model, and the original Ridge notebook it was ported from (`ridge_notebook.ipynb`) |
 | `preprocessing/` | Layer 1 pipeline (raw watch readings to one row per night), the public dataset builder, a Streamlit test platform and the sample data. Details in `preprocessing/README.md` |
 | `preprocessing/sample_data/` | Made-up sample files, including `demo/` with the four files from our demo |
 | `mobile/` | The app: TypeScript, React Native and Expo. One codebase for iPhone and web. Details in `mobile/README.md` |
@@ -241,7 +241,8 @@ cd server
 python ml/train_readiness.py --table C:\path\to\readiness-data\training_table_public.csv
 ```
 
-The second command writes `ridge_readiness.json`, the same file the server uses. Both scripts refuse to write inside
+The second command writes `ridge_readiness.json`, the same file the server uses. The training script follows the
+method in our original notebook, `server/ml/ridge_notebook.ipynb`, which we kept for reference. Both scripts refuse to write inside
 the repo, so no health data ends up in git.
 
 ## 6. Known issues and limitations

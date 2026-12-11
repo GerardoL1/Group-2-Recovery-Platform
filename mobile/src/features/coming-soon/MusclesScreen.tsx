@@ -23,8 +23,8 @@ import { useSession } from '../../state/session';
 import { DemoNote, ScheduleRows } from '../muscles/parts';
 import { useMuscleTestsVersion } from '../muscles/useMuscleTests';
 
-const FOOTNOTE = 'Fatigue comes from the before and after muscle tests with the EMG patch. Recovery times are '
-  + 'estimates and placeholders while the team builds the model.';
+const FOOTNOTE = 'Fatigue comes from the before and after muscle tests with the EMG patch. Recovery scores are '
+  + 'early estimates while the model is tested on more people.';
 const HEADLINE = { fatigued: 'are still tired.', recovering: 'are still recovering.', ready: 'are ready.' };
 const LEVEL = { fatigued: 'Fatigued', recovering: 'Recovering', ready: 'Ready' };
 

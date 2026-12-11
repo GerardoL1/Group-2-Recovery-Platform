@@ -296,8 +296,8 @@ def save_upload(user_id: str, body: MuscleTestUpload) -> dict:
                 "signal_mode": "raw_emg",
                 "features": {k: float(f[k]) if np.isfinite(f[k]) else None for k in FEATURES},
                 "recovery_score": None,
-                "recovery_note": "Experimental synthetic-data model; not a training clearance. QC: "
-                + (f["qc_failed"] or "pass"),
+                "recovery_note": "An early estimate from our muscle model. It still needs more real testers, "
+                "so it isn't a clearance to train.",
             }
             if r.quality_ok:
                 baseline = (

@@ -131,7 +131,7 @@ export default function WorkoutScreen() {
               </View>
             ) : null}
             <Text variant="bodySmall" color="textSecondary">
-              Sweat numbers are estimates from the sensor. The advice is a placeholder until the team decides it.
+              Sweat numbers are estimates from the sensor.
             </Text>
           </View>
         ) : null}

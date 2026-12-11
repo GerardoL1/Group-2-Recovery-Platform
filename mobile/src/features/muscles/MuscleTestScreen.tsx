@@ -287,7 +287,10 @@ export default function MuscleTestScreen() {
     );
     const pct = result.vs_before_pct;
     const title = result.signal_mode === 'raw_emg' ? 'Experimental recovery estimate' : when === 'before' ? 'Before test saved' : when === 'after' ? `Your ${name} are tired` : `Your ${name} are recovering`;
-    const intro = result.signal_mode === 'raw_emg' ? (result.recovery_note ?? 'Experimental estimate') : when === 'before'
+    // Fixed text so tests saved with the older server note read the same
+    const intro = result.signal_mode === 'raw_emg'
+      ? 'An early estimate from our muscle model. It still needs more real testers, so it isn\'t a clearance to train.'
+      : when === 'before'
       ? 'Go train. Come back for the after test within 5 minutes of your last set.'
       : when === 'after'
         ? `They worked ${pct}% harder to hold the same position than before your workout.`

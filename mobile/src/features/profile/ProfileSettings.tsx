@@ -64,7 +64,6 @@ export function ProfileSettings({ settings: s, reload }: { settings: Settings; r
           <TextEditor initial={s.timezone ?? deviceTimeZone()} label="Time zone" placeholder="America/Chicago"
             hint={`This device is in ${deviceTimeZone()}.`} onSave={(t) => save({ timezone: t || null })} />
         </EditRow>
-        <ListRow label="Check-in reminder" comingSoon onPress={() => {}} />
         <EditRow label="Units" value={s.units === 'imperial' ? 'lb · ft' : 'kg · m'} open={isOpen('units')}
           onToggle={() => toggle('units')} error={error}>
           <Chips name="Units" options={UNITS} value={s.units} onPick={(u) => save({ units: u })} />

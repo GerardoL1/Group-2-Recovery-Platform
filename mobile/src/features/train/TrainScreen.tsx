@@ -53,7 +53,7 @@ export default function TrainScreen() {
         <ListRow label="Effort" value={idea.effort} />
       </Panel>
       <Text variant="bodySmall" color="textSecondary" style={styles.note}>
-        Suggestions follow simple placeholder rules until the team builds the model.
+        Suggestions follow your readiness score for today.
       </Text>
     </View>
   ) : (

@@ -130,3 +130,8 @@ wheel==0.48.0
 # The following packages are considered to be unsafe in a requirements file:
 # pip
 # setuptools
+
+scikit-learn>=1.5
+
+scipy>=1.14
+xgboost==3.1.3

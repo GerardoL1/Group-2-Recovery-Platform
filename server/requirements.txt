@@ -56,3 +56,6 @@ tzdata==2026.5
     # via pandas
 uvicorn==0.54.0
     # via -r requirements.in
+
+scipy>=1.14
+xgboost==3.1.3

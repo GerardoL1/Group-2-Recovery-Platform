@@ -2701,6 +2701,37 @@
           },
           "stats": {
             "$ref": "#/components/schemas/SignalStats"
+          },
+          "signal_mode": {
+            "type": "string",
+            "enum": [
+              "envelope",
+              "raw_emg"
+            ],
+            "title": "Signal Mode",
+            "default": "envelope"
+          },
+          "recovery_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Score"
+          },
+          "recovery_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Note"
           }
         },
         "type": "object",
@@ -2853,6 +2884,15 @@
               }
             ],
             "title": "Before Test Id"
+          },
+          "signal_mode": {
+            "type": "string",
+            "enum": [
+              "envelope",
+              "raw_emg"
+            ],
+            "title": "Signal Mode",
+            "default": "envelope"
           },
           "time_us": {
             "items": {

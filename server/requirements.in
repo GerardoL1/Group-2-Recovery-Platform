@@ -5,3 +5,8 @@ uvicorn>=0.29
 python-multipart>=0.0.9
 # The Layer 1 preprocessing (brings pandas and numpy)
 -e ../preprocessing
+
+# Experimental Layer 2
+scipy>=1.14
+xgboost==3.1.3
+scikit-learn

@@ -17,6 +17,9 @@ export type MuscleTest = {
   hold_seconds: number;
   load: string;
   position: string;
+  signal_mode?: 'envelope' | 'raw_emg';
+  recovery_score?: number | null;
+  recovery_note?: string | null;
   env_mean: number;
   env_slope_per_s: number;
   vs_before_pct: number | null; // null for the before test

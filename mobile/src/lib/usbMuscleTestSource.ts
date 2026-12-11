@@ -7,7 +7,8 @@ import { HOLD_SECONDS, localIso, MuscleTest, REST_SECONDS, TEST_SETUP, TestWhen 
 import type { MuscleTestSource } from './muscleTestSource';
 import { ADC_MAX, connectUsb, hasWebSerial, onUsbSamples, onUsbState, RawSample, usbState } from './usbSerial';
 
-const TEST_US = (REST_SECONDS + HOLD_SECONDS) * 1e6;
+export const RAW_EMG_MODE = process.env.EXPO_PUBLIC_RAW_EMG === '1';
+const TEST_US = (RAW_EMG_MODE ? 10 : REST_SECONDS + HOLD_SECONDS) * 1e6;
 const DRAW_EVERY_US = 20_000; // 50 points a second is enough to draw
 const SILENT_MS = 1500; // no samples for this long during a test counts as a lost sensor
 
@@ -103,7 +104,7 @@ export function makeUsbSource(changed: () => void): MuscleTestSource {
       const body = {
         id: `usb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
         when, muscle: 'quads', side: 'left', recorded_at: startedAt, ...TEST_SETUP, patch_spot: PATCH_SPOT,
-        device: DEVICE, gain_note: null, workout_id: when === 'before' ? null : workoutId,
+        signal_mode: RAW_EMG_MODE ? 'raw_emg' : 'envelope', device: RAW_EMG_MODE ? 'Verified raw EMG output' : DEVICE, gain_note: null, workout_id: when === 'before' ? null : workoutId,
         time_us: recorded.map((s) => s.t_us), adc: recorded.map((s) => s.adc),
       };
       return call<MuscleTest>(testsUrl(testerId), { method: 'POST', body: JSON.stringify(body) });

@@ -77,9 +77,9 @@ export function ScheduleRows({ schedule: s, results, children }: {
   const when = (iso: string) => (spans ? dayClockText(iso) : clockText(iso));
   const done = (t: NonNullable<MuscleTestSchedule['before']>) => `Done, ${when(t.recorded_at)}`;
   // With results: "21% harder to hold" after the workout, and the next morning says both when and how much.
-  const after = s.after ? (results && s.after.vs_before_pct !== null ? `${harderText(s.after.vs_before_pct)} to hold`
+  const after = s.after ? (results && s.after.recovery_score != null ? `Experimental: ${s.after.recovery_score.toFixed(1)}/100` : results && s.after.vs_before_pct !== null ? `${harderText(s.after.vs_before_pct)} to hold`
     : done(s.after)) : results ? 'Not done' : s.next_due === 'after' ? 'Next' : null;
-  const morning = s.next_morning && results && s.next_morning.vs_before_pct !== null
+  const morning = s.next_morning && results && s.next_morning.recovery_score != null ? `Experimental: ${s.next_morning.recovery_score.toFixed(1)}/100` : s.next_morning && results && s.next_morning.vs_before_pct !== null
     ? `${done(s.next_morning)} · ${harderText(s.next_morning.vs_before_pct)}` : s.next_morning ? done(s.next_morning) : null;
   return (
     <Panel>

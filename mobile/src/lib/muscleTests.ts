@@ -166,6 +166,10 @@ export function recoveryOf(s: MuscleTestSchedule, now: Date): Recovery | null {
   return { level, pct, tested_at: latest.recorded_at, ready_at: localIso(ready) };
 }
 
+// shortcut: score bands picked for the demo, revisit once the muscle model is checked on real testers
+export const levelOfScore = (score: number): Recovery['level'] =>
+  score < 50 ? 'fatigued' : score < 75 ? 'recovering' : 'ready';
+
 /** "Ready in ~30 h", or "Ready now". */
 export function readyText(r: Recovery, now: Date): string {
   const hours = Math.ceil((parse(r.ready_at).getTime() - now.getTime()) / 3600_000);

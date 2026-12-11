@@ -143,6 +143,11 @@ const checks = {
     assert.strictEqual(mt.patchSpot('right', 'lats'), 'Right back, marked spot');
     assert.strictEqual(mt.muscleSaid('chest'), 'chest muscles');
   },
+  'a recovery score picks the body map colour': () => {
+    assert.strictEqual(mt.levelOfScore(49.1), 'fatigued');
+    assert.strictEqual(mt.levelOfScore(50), 'recovering');
+    assert.strictEqual(mt.levelOfScore(75), 'ready');
+  },
   'the signal rises for the 6-second hold, drops when relaxing, and the test lasts 10 seconds': () => {
     assert.ok(mt.demoLevel(1000, 0.5) < 0.1);
     assert.ok(mt.demoLevel(4000, 0.5) > 0.3);

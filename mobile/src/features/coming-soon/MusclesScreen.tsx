@@ -17,7 +17,7 @@ import { Text } from '../../components/Text';
 import { headingLevel } from '../../lib/a11y';
 import { muscleTestSource as source, nowFor, setDemoRecovering } from '../../lib/muscleTestSource';
 import {
-  dayClockText, harderText, isDemo, muscleLabel, muscleSaid, readyText, recoveryOf, scheduleFor,
+  dayClockText, harderText, isDemo, levelOfScore, muscleLabel, muscleSaid, readyText, recoveryOf, scheduleFor,
 } from '../../lib/muscleTests';
 import { useSession } from '../../state/session';
 import { DemoNote, ScheduleRows } from '../muscles/parts';
@@ -60,6 +60,9 @@ export default function MusclesScreen() {
   const schedule = scheduleFor(tests);
   const now = nowFor(userId);
   const r = recoveryOf(schedule, now);
+  // 6-second tests give a recovery score instead of a % change, so the map is coloured from that
+  const score = (schedule.next_morning ?? schedule.after)?.recovery_score;
+  const scoreLevel = r || score == null ? null : levelOfScore(score);
   return (
     <Page>
       <Text variant="h1" accessibilityRole="header">Muscles</Text>
@@ -79,7 +82,18 @@ export default function MusclesScreen() {
             </Panel>
           </View>
         </View>
-      ) : null}
+      ) : (
+        <View style={styles.title}>
+          {scoreLevel ? (
+            <Text variant="greeting" accessibilityRole="header" {...headingLevel(2)}>
+              {`Your ${muscleSaid(latest.muscle)} ${HEADLINE[scoreLevel]}`}
+            </Text>
+          ) : null}
+          <View style={styles.section}>
+            <BodyMap levels={scoreLevel ? { [latest.muscle]: scoreLevel } : {}} />
+          </View>
+        </View>
+      )}
       <View style={styles.title}>
         <SectionHeader title="Muscle tests" />
         <ScheduleRows schedule={schedule} results>

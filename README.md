@@ -190,7 +190,7 @@ and `server\.venv\Scripts\mypy`. GitHub Actions runs all of these on every push,
 ### Repeat our demo
 
 We made four sample files for our demo, in `preprocessing/sample_data/demo/`. To protect privacy, we didn't put
-anyone's real health data on GitHub, so these files are generated instead. They follow a 21-year-old who goes to the gym often, then does a long warm run on Wednesday
+anyone's real health data on GitHub, so these files are generated instead. They follow a 21-year-old who goes to the gym often, then does a long warm run on Thursday
 Dec 10, 2026.
 
 | File | What it is |

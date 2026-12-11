@@ -821,8 +821,15 @@ export interface components {
             source: "device";
             planned: components["schemas"]["Planned"] | null;
             stats: components["schemas"]["SignalStats"];
+            /**
+             * Signal Mode
+             * @default envelope
+             * @enum {string}
+             */
             signal_mode: "envelope" | "raw_emg";
+            /** Recovery Score */
             recovery_score?: number | null;
+            /** Recovery Note */
             recovery_note?: string | null;
         };
         /**
@@ -866,7 +873,12 @@ export interface components {
             workout_id?: string | null;
             /** Before Test Id */
             before_test_id?: string | null;
-            signal_mode?: "envelope" | "raw_emg";
+            /**
+             * Signal Mode
+             * @default envelope
+             * @enum {string}
+             */
+            signal_mode: "envelope" | "raw_emg";
             /** Time Us */
             time_us: number[];
             /** Adc */

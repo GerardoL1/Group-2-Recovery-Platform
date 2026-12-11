@@ -268,15 +268,21 @@ def save_upload(user_id: str, body: MuscleTestUpload) -> dict:
                 raise HTTPException(400, ERR_NO_BEFORE)
         if before is not None:
             old_stats = json.loads(before["stats"])
-            if (old_stats.get("signal_mode", "envelope") != body.signal_mode or
-                any(before[k] != getattr(body, k) for k in ("muscle", "side", "load", "position", "patch_spot", "device", "gain_note")) or
-                (body.workout_id is not None and before["workout_id"] != body.workout_id)):
+            if (
+                old_stats.get("signal_mode", "envelope") != body.signal_mode
+                or any(
+                    before[k] != getattr(body, k)
+                    for k in ("muscle", "side", "load", "position", "patch_spot", "device", "gain_note")
+                )
+                or (body.workout_id is not None and before["workout_id"] != body.workout_id)
+            ):
                 raise HTTPException(400, "Before test must match workout, sensor and muscle setup.")
         r = process(time_us, adc)
         extra = {}
         if body.signal_mode == "raw_emg":
-            from app.muscle_recovery.model import extract_stream, usable, predict, FEATURES
-            if not 9.5 <= (time_us[-1]-time_us[0])/1e6 <= 10.5:
+            from app.muscle_recovery.model import FEATURES, extract_stream, predict, usable
+
+            if not 9.5 <= (time_us[-1] - time_us[0]) / 1e6 <= 10.5:
                 raise HTTPException(400, "Raw EMG requires a 10-second recording.")
             f = extract_stream(time_us, adc)
             r.quality_ok = bool(usable(f))
@@ -285,10 +291,19 @@ def save_upload(user_id: str, body: MuscleTestUpload) -> dict:
             r.env_mean = float(f["rms"]) if np.isfinite(f["rms"]) else 0.0
             r.env_slope_per_s = 0.0
             r.hold_start_s = r.hold_end_s = None
-            extra = {"signal_mode": "raw_emg", "features": {k: float(f[k]) if np.isfinite(f[k]) else None for k in FEATURES},
-                     "recovery_score": None, "recovery_note": "Experimental synthetic-data model; not a training clearance. QC: " + (f["qc_failed"] or "pass")}
+            extra = {
+                "signal_mode": "raw_emg",
+                "features": {k: float(f[k]) if np.isfinite(f[k]) else None for k in FEATURES},
+                "recovery_score": None,
+                "recovery_note": "Experimental synthetic-data model; not a training clearance. QC: "
+                + (f["qc_failed"] or "pass"),
+            }
             if r.quality_ok:
-                baseline = f if before is None else {k: (v if v is not None else np.nan) for k,v in old_stats["features"].items()}
+                baseline = (
+                    f
+                    if before is None
+                    else {k: (v if v is not None else np.nan) for k, v in old_stats["features"].items()}
+                )
                 extra["recovery_score"] = predict(f, baseline)
         pct = None
         if body.signal_mode == "envelope" and before is not None and r.quality_ok and before["env_mean"] > 0:

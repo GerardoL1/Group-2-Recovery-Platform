@@ -80,9 +80,11 @@ export function WorkoutMuscleTests({ workoutId, startLocal }: { workoutId: strin
         <Button title={s.next_due === 'after' ? 'Do the after test' : 'Do the next-morning test'} kind="secondary"
           style={buttonStyle} onPress={() => open(s.next_due!)} />
       ) : null}
-      <Text variant="bodySmall" color="textSecondary" style={styles.note}>
-        {s.before?.signal_mode === 'raw_emg' ? 'Experimental scores are trained on synthetic data, not a clearance to exercise.' : 'Fatigue = how much harder the muscle had to work to hold the same position after your workout.'}
-      </Text>
+      {s.before?.signal_mode === 'raw_emg' ? null : (
+        <Text variant="bodySmall" color="textSecondary" style={styles.note}>
+          Fatigue = how much harder the muscle had to work to hold the same position after your workout.
+        </Text>
+      )}
       <DemoNote show={isDemo(tests)} />
     </View>
   );

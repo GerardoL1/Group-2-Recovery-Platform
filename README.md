@@ -254,8 +254,9 @@ the repo, so no health data ends up in git.
 - **Explanations use template text for now.** The code was built so an LLM can be swapped in easily, but we chose not
   to connect a free LLM API, because its terms allow user data to be used for training, and we didn't want people's
   health data shared that way.
-- **Built for testing, not public release.** There's no login (the tester name is trusted as typed), the Test build section and
-  demo people are for testing, the server allows requests from any website, and it uses plain `http`.
+- **Built for testing, not public release.** To keep it easy to try, testers pick a name in the Test build section
+  instead of logging in, and the server runs on plain `http` and accepts requests from any website. Adding accounts
+  and secure connections would be the next step before real users.
 - **The live sensor needs Chrome or Edge** (Web Serial). Other browsers can still upload a .zip.
 - **The iPhone app needs a Mac to build.** Without one, data can still come in through a Health export, the Health
   Auto Export app (a paid feature) or Apple Shortcuts.

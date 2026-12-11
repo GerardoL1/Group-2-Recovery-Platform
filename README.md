@@ -222,8 +222,7 @@ real date, so the score shown can differ.
 
 Since we couldn't collect hundreds of nights of our own data in one semester, we built a training dataset of 377
 people and 18,070 nights from six public research datasets, and ran every one through our own Layer 1 logic. It
-can be rebuilt, but the datasets aren't in this repo. They're other people's health data, so each one has to be
-downloaded from its source: PMData,
+can be rebuilt, but the datasets aren't in this repo. Each one has to be downloaded from its source: PMData,
 LifeSnaps, the Zenodo fatigue study, the Finnish wearable study, the UC Irvine student study and the HRV-guided
 cycling study. Where to get each one, and the folder layout, is at the top of
 `preprocessing/build_public_training_table.py`.

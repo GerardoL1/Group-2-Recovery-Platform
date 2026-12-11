@@ -9,4 +9,5 @@ python-multipart>=0.0.9
 # Experimental Layer 2
 scipy>=1.14
 xgboost==3.1.3
-scikit-learn
+# XGBRegressor is built on scikit-learn
+scikit-learn>=1.5

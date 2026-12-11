@@ -39,7 +39,7 @@ results.
 | `server/app/services/` | Data import (Apple Health, Nix files, EMG .zip), nightly processing, sweat and hydration |
 | `server/ml/` | Training script for the readiness model, and the original Ridge notebook it was ported from (`ridge_notebook.ipynb`) |
 | `preprocessing/` | Layer 1 pipeline (raw watch readings to one row per night), the public dataset builder, a Streamlit test platform and the sample data. Details in `preprocessing/README.md` |
-| `preprocessing/sample_data/` | Made-up sample files, including `demo/` with the four files from our demo |
+| `preprocessing/sample_data/` | Sample files, including `demo/` with the four files from our demo. To protect privacy, none of them hold a real person's data |
 | `mobile/` | The app: TypeScript, React Native and Expo. One codebase for iPhone and web. Details in `mobile/README.md` |
 | `hardware/arduino/emg_stream/` | The Arduino sketch that streams the EMG sensor over USB |
 | `docs/` | Design notes for each layer (`layer1_spec.md`, `layer2_usb_testing.md`, `layer2_xgboost.md`, `layer3_spec.md`, `layer3_sweat_score.md`) |
@@ -189,8 +189,8 @@ and `server\.venv\Scripts\mypy`. GitHub Actions runs all of these on every push,
 
 ### Repeat our demo
 
-We made four sample files for our demo, in `preprocessing/sample_data/demo/`. They're made up, so there's no real
-person's data in them. They follow a 21-year-old who goes to the gym often, then does a long warm run on Wednesday
+We made four sample files for our demo, in `preprocessing/sample_data/demo/`. To protect privacy, we didn't put
+anyone's real health data on GitHub, so these files are generated instead. They follow a 21-year-old who goes to the gym often, then does a long warm run on Wednesday
 10 Dec 2026.
 
 | File | What it is |
@@ -247,9 +247,9 @@ the repo, so no health data ends up in git.
 
 ## 6. Known issues and limitations
 
-- **Limited real data.** Given the size of our team and the time we had, we weren't able to get as many real testers
-  as we wanted. The readiness model is trained on public datasets and the EMG model mostly on synthetic data, so
-  neither can guarantee a certain level of accuracy on new people yet.
+- Given the size of our team and the time we had, we weren't able to get as many real testers as we wanted. The
+  readiness model is trained on public datasets, and the EMG model still needs more real testers, so neither can
+  guarantee a certain level of accuracy on new people yet.
 - **The EMG sensor.** This was our biggest hardware limitation. The Muscle Sensor V3 doesn't give a raw EMG signal,
   so we could see how hard a muscle was working but not deeper fatigue measures. A raw EMG sensor, like the MyoWare
   2.0 or BioAmp EXG Pill, would have given us much better data to work with.
@@ -258,11 +258,11 @@ the repo, so no health data ends up in git.
 - **Explanations use template text for now.** The code was built so an LLM can be swapped in easily, but we chose not
   to connect a free LLM API, because its terms allow user data to be used for training, and we didn't want people's
   health data shared that way.
-- **Not ready for real users.** There's no login (the tester name is trusted as typed), the Test build section and
+- **Built for testing, not public release.** There's no login (the tester name is trusted as typed), the Test build section and
   demo people are for testing, the server allows requests from any website, and it uses plain `http`.
 - **The live sensor needs Chrome or Edge** (Web Serial). Other browsers can still upload a .zip.
 - **The iPhone app needs a Mac to build.** Without one, data can still come in through a Health export, the Health
   Auto Export app (a paid feature) or Apple Shortcuts.
 - **Run one server process.** Import progress lives in memory, so don't start the server with `--workers`.
-- **Never commit real health data.** `.zip`, `.xlsx` and `.db` files are ignored by git, except the made-up samples
+- **Never commit real health data.** `.zip`, `.xlsx` and `.db` files are ignored by git, except the sample files
   in `preprocessing/sample_data/`.

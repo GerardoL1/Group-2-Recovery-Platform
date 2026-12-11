@@ -42,7 +42,7 @@ def test_demo_today_shows_last_night(demo):
     t = client.get("/api/v1/users/demo-sam/today").json()
     assert t["now_local"] == "2026-10-01T08:30"
     assert t["night_date"] == "2026-09-30" and t["is_last_night"] and t["message"] is None
-    assert t["readiness"]["placeholder"] and 0 <= t["readiness"]["score"] <= 100
+    assert t["readiness"]["placeholder"] is False and 0 <= t["readiness"]["score"] <= 100
     hrv = next(m for m in t["metrics"] if m["key"] == "hrv")
     assert hrv["value"] == round(demo["sam"].loc["2026-09-30", "hrv_night_ms"], 1)
     assert hrv["usual_low"] < hrv["usual_high"]

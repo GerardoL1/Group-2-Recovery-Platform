@@ -17,6 +17,7 @@ import pandas as pd
 from fastapi import HTTPException
 
 from app.core import db
+from app.core.json_values import clean
 from app.routers.workouts import save_workout
 from app.routers.workouts import workout_reply as workout_out
 from app.schemas.workouts import WorkoutIn
@@ -684,6 +685,12 @@ DAILY_COLUMNS = [
     "sodium_mg_2d",
     "has_sweat_data",
 ]
+
+
+def nightly(conn, user_id: str) -> dict[str, dict]:
+    """daily_sweat_table() keyed by night, as plain JSON values, for build_features()."""
+    table = daily_sweat_table(conn, user_id).drop(columns="person_id").set_index("night_date")
+    return {night: {k: clean(v) for k, v in row.items()} for night, row in table.to_dict("index").items()}
 
 
 def daily_sweat_table(conn, user_id: str) -> pd.DataFrame:

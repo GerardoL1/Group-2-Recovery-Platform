@@ -13,7 +13,7 @@ from app.readiness.model import get_model
 from app.readiness.scoring import LOW_BELOW, READY_FROM
 from app.readiness.usual import METRICS, usual_range
 from app.schemas.trends import Trends
-from app.services import processing
+from app.services import processing, sweat
 from app.services.users import night_rows, require_user
 
 router = APIRouter(prefix=USER, tags=["trends"])
@@ -28,6 +28,7 @@ def trends(user_id: str, nights: int = 14):
     processing.process_user(user_id)
     with db.connect() as conn:
         require_user(conn, user_id)
+        sweat_by_night = sweat.nightly(conn, user_id)
     table = night_rows(user_id)
     if table.empty:
         return {"user_id": user_id, "nights": nights, "rows": []}
@@ -39,7 +40,7 @@ def trends(user_id: str, nights: int = 14):
     for i in range(first, len(table)):
         row = table.iloc[i].to_dict()
         # Trends stays light: the contributions are only on Today.
-        result = model.score(build_features(table.iloc[: i + 1]))
+        result = model.score(build_features(table.iloc[: i + 1], sweat_by_night))
         entry = {
             "night_date": row["night_date"].isoformat(),
             "readiness": result.to_api(with_contributions=False),

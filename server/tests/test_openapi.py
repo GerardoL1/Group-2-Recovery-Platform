@@ -23,6 +23,8 @@ def test_every_v1_endpoint_describes_its_response():
         for method, op in ops.items():
             if path.endswith("/readings/shortcuts"):  # shortcuts replies in plain text
                 continue
+            if path.endswith("/export"):  # a zip file, not JSON
+                continue
             ok = next(code for code in op["responses"] if code.startswith("2"))
             schema = op["responses"][ok].get("content", {}).get("application/json", {}).get("schema", {})
             assert schema not in ({}, {"type": "object"}), f"{method.upper()} {path} has no response model"

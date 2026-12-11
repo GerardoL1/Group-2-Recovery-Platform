@@ -29,6 +29,7 @@ export function headingLevel(level: number | undefined): Record<string, number> 
 const PAGE_TITLES: [string, string][] = [
   ['/profile/update-time', 'Update time'],
   ['/profile/weight', 'Weight'],
+  ['/profile/delete', 'Delete my data'],
   ['/setup/weight', 'Weight'],
   ['/profile/import', 'Import'],
   ['/profile', 'Profile'],

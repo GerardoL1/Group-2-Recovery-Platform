@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { Settings } from '../../api/client';
+import { useApi } from '../../api/useApi';
 import { Chips, DaysPicker, EditRow, TextEditor, TRAINING } from '../../components/Editors';
 import { ListRow } from '../../components/ListRow';
 import { Panel } from '../../components/Panel';
@@ -22,6 +23,7 @@ const UNITS = [{ value: 'metric' as const, label: 'kg · m' }, { value: 'imperia
 /** Right side of Profile: about you, settings, and your data. */
 export function ProfileSettings({ settings: s, reload }: { settings: Settings; reload: () => void }) {
   const session = useSession();
+  const api = useApi();
   const { isOpen, toggle, save, invalid, error } = useSettingsEditor(reload);
   return (
     <View>
@@ -76,8 +78,8 @@ export function ProfileSettings({ settings: s, reload }: { settings: Settings; r
         {canPickFile ? (
           <ListRow label="Import Apple Health export" value="export.zip" onPress={() => router.push('/profile/import')} />
         ) : null}
-        <ListRow label="Export my data" comingSoon onPress={() => {}} />
-        <ListRow label="Delete my data" danger comingSoon onPress={() => {}} />
+        <ListRow label="Export my data" value=".zip" onPress={() => Linking.openURL(api.exportUrl)} />
+        <ListRow label="Delete my data" danger onPress={() => router.push('/profile/delete')} />
         </Panel>
       </View>
     </View>

@@ -56,39 +56,38 @@ from scipy import signal, stats
 @dataclass
 class Config:
     fs_target: float = 1000.0
-    band: tuple = (20.0, 450.0)          # band-pass edges, Hz
+    band: tuple = (20.0, 450.0)  # band-pass edges, Hz
     filter_order: int = 4
     line_freq: float = 60.0
-    line_ratio_thresh: float = 5.0       # PSD peak / neighborhood ratio that counts as line noise
-    notch_q: float = 10.0                # ~6 Hz wide; narrower notches leave residual hum
-    max_fill_gap: int = 20               # warn if any gap is longer than this (samples)
+    line_ratio_thresh: float = 5.0  # PSD peak / neighborhood ratio that counts as line noise
+    notch_q: float = 10.0  # ~6 Hz wide; narrower notches leave residual hum
+    max_fill_gap: int = 20  # warn if any gap is longer than this (samples)
     adc_min: int = 0
     adc_max: int = 1023
-    motion_band: tuple = (1.0, 15.0)     # cable/motion artifacts live below the EMG band
-    motion_z: float = 8.0                # robust z-score threshold for motion
-    motion_min_counts: float = 60.0      # ...and absolute size in ADC counts (tune on real data)
+    motion_band: tuple = (1.0, 15.0)  # cable/motion artifacts live below the EMG band
+    motion_z: float = 8.0  # robust z-score threshold for motion
+    motion_min_counts: float = 60.0  # ...and absolute size in ADC counts (tune on real data)
     flat_window_s: float = 0.1
-    flat_std_counts: float = 0.3         # rolling std below this = flat line / loose electrode
-    artifact_pad_s: float = 0.05         # widen each artifact flag by this much
+    flat_std_counts: float = 0.3  # rolling std below this = flat line / loose electrode
+    artifact_pad_s: float = 0.05  # widen each artifact flag by this much
     rms_window_s: float = 0.2
-    onset_sd: float = 3.0                # contraction = envelope > rest mean + 3 SD
+    onset_sd: float = 3.0  # contraction = envelope > rest mean + 3 SD
     min_contraction_s: float = 0.5
     merge_gap_s: float = 0.2
-    rest_seconds: float | None = None    # use first N s as rest; default = quietest 1 s
+    rest_seconds: float | None = None  # use first N s as rest; default = quietest 1 s
     spec_window_s: float = 1.0
     min_slope_windows: int = 3
-    qc_line_ratio_max: float = 10.0      # QC fails if the 60 Hz peak is still this tall after filtering
+    qc_line_ratio_max: float = 10.0  # QC fails if the 60 Hz peak is still this tall after filtering
     qc_snr_min: float = 5.0
-    qc_rest_rms_max: float = 10.0        # ADC counts; tune once the sensor is characterized
-    qc_low_band_frac_min: float = 0.5    # share of 20-450 Hz power that falls in 20-150 Hz
+    qc_rest_rms_max: float = 10.0  # ADC counts; tune once the sensor is characterized
+    qc_low_band_frac_min: float = 0.5  # share of 20-450 Hz power that falls in 20-150 Hz
     qc_artifact_frac_max: float = 0.05
     qc_fs_tol: float = 0.02
-    timing_tol: float = 0.2              # a sample is irregular if >20% off the period
+    timing_tol: float = 0.2  # a sample is irregular if >20% off the period
     qc_irregular_frac_max: float = 0.01  # QC fails if more than 1% of samples are irregular
 
 
-FEATURES = ["rms", "mav", "peak_rms", "mdf_hz", "mnf_hz",
-            "mdf_slope_hz_per_s", "wl_per_s", "zc_per_s"]
+FEATURES = ["rms", "mav", "peak_rms", "mdf_hz", "mnf_hz", "mdf_slope_hz_per_s", "wl_per_s", "zc_per_s"]
 
 
 # --------------------------------------------------------------------------- #
@@ -118,8 +117,9 @@ def load_recording(path, cfg: Config, fs_override=None) -> dict:
         df["t_ms"] = df["t_us"] / 1000.0
     missing = {"seq", "t_ms", "raw_adc"} - set(df.columns)
     if missing:
-        raise ValueError(f"missing columns {sorted(missing)} (expected seq, t_ms, raw_adc "
-                         f"or sample_index, elapsed_us, adc_value)")
+        raise ValueError(
+            f"missing columns {sorted(missing)} (expected seq, t_ms, raw_adc or sample_index, elapsed_us, adc_value)"
+        )
     df = df.dropna(subset=["seq", "t_ms", "raw_adc"])
     if len(df) < 2 * cfg.fs_target:
         raise ValueError(f"only {len(df)} samples; need at least ~2 s of data")
@@ -150,8 +150,7 @@ def load_recording(path, cfg: Config, fs_override=None) -> dict:
     if n_dropped:
         warns.append(f"{n_dropped} dropped samples in {n_gaps} gap(s), longest {max_gap}")
     if max_gap > cfg.max_fill_gap:
-        warns.append(f"gap of {max_gap} samples was interpolated; those samples are "
-                     f"flagged and excluded from features")
+        warns.append(f"gap of {max_gap} samples was interpolated; those samples are flagged and excluded from features")
 
     # Real sampling rate = samples elapsed / time elapsed (counts dropped samples too).
     span_s = (t_ms[-1] - t_ms[0]) / 1000.0
@@ -162,8 +161,7 @@ def load_recording(path, cfg: Config, fs_override=None) -> dict:
         fs = cfg.fs_target
     elif np.isfinite(fs_est):
         fs = float(fs_est)
-        warns.append(f"sampling rate is {fs_est:.1f} Hz, not {cfg.fs_target:.0f} Hz; "
-                     f"using the measured rate")
+        warns.append(f"sampling rate is {fs_est:.1f} Hz, not {cfg.fs_target:.0f} Hz; using the measured rate")
     else:
         fs = cfg.fs_target
         warns.append("could not estimate sampling rate from t_ms; assuming target")
@@ -179,20 +177,33 @@ def load_recording(path, cfg: Config, fs_override=None) -> dict:
             jitter_us = float(np.std(dt_us))
             irregular_frac = float(np.mean(np.abs(dt_us - period) > cfg.timing_tol * period))
             if irregular_frac > cfg.qc_irregular_frac_max:
-                warns.append(f"{100 * irregular_frac:.1f}% of samples are more than "
-                             f"{100 * cfg.timing_tol:.0f}% off the {period:.0f} us period "
-                             f"(jitter SD {jitter_us:.0f} us); the serial link may be "
-                             f"falling behind")
+                warns.append(
+                    f"{100 * irregular_frac:.1f}% of samples are more than "
+                    f"{100 * cfg.timing_tol:.0f}% off the {period:.0f} us period "
+                    f"(jitter SD {jitter_us:.0f} us); the serial link may be "
+                    f"falling behind"
+                )
 
     # Put samples on a regular grid; fill missing ones by linear interpolation.
     full = np.arange(seq_u[0], seq_u[-1] + 1)
     raw_full = np.interp(full, seq_u, raw)
     filled = ~np.isin(full, seq_u)
 
-    return dict(seq=full, raw=raw_full, filled=filled, t=(full - full[0]) / fs,
-                fs=fs, fs_est=fs_est, n_dropped=n_dropped, n_gaps=n_gaps,
-                max_gap=max_gap, n_duplicates=n_dup, warnings=warns,
-                jitter_us=jitter_us, irregular_frac=irregular_frac)
+    return dict(
+        seq=full,
+        raw=raw_full,
+        filled=filled,
+        t=(full - full[0]) / fs,
+        fs=fs,
+        fs_est=fs_est,
+        n_dropped=n_dropped,
+        n_gaps=n_gaps,
+        max_gap=max_gap,
+        n_duplicates=n_dup,
+        warnings=warns,
+        jitter_us=jitter_us,
+        irregular_frac=irregular_frac,
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -200,9 +211,8 @@ def load_recording(path, cfg: Config, fs_override=None) -> dict:
 # --------------------------------------------------------------------------- #
 def bandpass(x, fs, cfg: Config):
     hi = min(cfg.band[1], 0.95 * fs / 2)
-    sos = signal.butter(cfg.filter_order, [cfg.band[0], hi], btype="bandpass",
-                        fs=fs, output="sos")
-    return signal.sosfiltfilt(sos, x)          # forward-backward: no time shift
+    sos = signal.butter(cfg.filter_order, [cfg.band[0], hi], btype="bandpass", fs=fs, output="sos")
+    return signal.sosfiltfilt(sos, x)  # forward-backward: no time shift
 
 
 def line_noise_ratio(x, fs, f0):
@@ -219,12 +229,12 @@ def line_noise_ratio_any(x, fs, f0):
     """Line noise hides under contraction power, so check the whole recording AND
     its quietest quarter (concatenated 1 s chunks), and report the worse one."""
     n = int(fs)
-    chunks = [x[i:i + n] for i in range(0, len(x) - n + 1, n)]
+    chunks = [x[i : i + n] for i in range(0, len(x) - n + 1, n)]
     whole = line_noise_ratio(x, fs, f0)
     if len(chunks) < 4:
         return whole
-    rms = np.array([np.sqrt(np.mean(c ** 2)) for c in chunks])
-    quiet = np.concatenate([chunks[i] for i in np.argsort(rms)[:max(2, len(chunks) // 4)]])
+    rms = np.array([np.sqrt(np.mean(c**2)) for c in chunks])
+    quiet = np.concatenate([chunks[i] for i in np.argsort(rms)[: max(2, len(chunks) // 4)]])
     return float(np.nanmax([whole, line_noise_ratio(quiet, fs, f0)]))
 
 
@@ -271,15 +281,14 @@ def flag_artifacts(raw, filled, fs, cfg: Config) -> dict:
     flat = np.nan_to_num(roll_std, nan=np.inf) < cfg.flat_std_counts
 
     clip, motion, flat = dilate(clip, pad), dilate(motion, pad), dilate(flat, pad)
-    return dict(clip=clip, motion=motion, flat=flat, filled=filled,
-                artifact=clip | motion | flat | filled)
+    return dict(clip=clip, motion=motion, flat=flat, filled=filled, artifact=clip | motion | flat | filled)
 
 
 # --------------------------------------------------------------------------- #
 # 6-7. Envelope and contraction windows
 # --------------------------------------------------------------------------- #
 def moving_rms(x, n):
-    return np.sqrt(np.convolve(x ** 2, np.ones(n) / n, mode="same"))
+    return np.sqrt(np.convolve(x**2, np.ones(n) / n, mode="same"))
 
 
 def mask_to_segments(mask):
@@ -300,13 +309,13 @@ def rest_window(env, artifact, fs, cfg: Config):
     n = len(env)
     if cfg.rest_seconds:
         return 0, min(n, int(cfg.rest_seconds * fs))
-    win = int(fs)                                   # quietest clean 1 s window
-    edge = int(0.25 * fs)                           # skip filter edge effects
+    win = int(fs)  # quietest clean 1 s window
+    edge = int(0.25 * fs)  # skip filter edge effects
     best = None
     for s in range(edge, n - win - edge + 1, max(1, win // 4)):
-        if artifact[s:s + win].mean() > 0.1:
+        if artifact[s : s + win].mean() > 0.1:
             continue
-        mu = env[s:s + win].mean()
+        mu = env[s : s + win].mean()
         if best is None or mu < best[0]:
             best = (mu, s)
     if best is None:
@@ -316,7 +325,7 @@ def rest_window(env, artifact, fs, cfg: Config):
 
 def find_contractions(env, thr, fs, cfg: Config):
     segs = mask_to_segments(env > thr)
-    merged = []
+    merged: list[tuple[int, int]] = []
     for s, e in segs:
         if merged and s - merged[-1][1] <= int(cfg.merge_gap_s * fs):
             merged[-1] = (merged[-1][0], e)
@@ -346,18 +355,26 @@ def spectral_windows(x, fs, segs, artifact, cfg: Config):
     rows, psd_sum, f_ref = [], None, None
     for cid, (s0, e0) in enumerate(regions):
         for s in range(s0, e0 - n + 1, n):
-            seg = x[s:s + n]
+            seg = x[s : s + n]
             f, p = signal.welch(seg, fs=fs, nperseg=min(n, int(fs / 2)))
             band = (f >= lo) & (f <= hi)
             mdf, mnf = median_mean_freq(f[band], p[band])
-            art = float(artifact[s:s + n].mean())
+            art = float(artifact[s : s + n].mean())
             usable = art < 0.1
             if usable:
                 psd_sum = p if psd_sum is None else psd_sum + p
                 f_ref = f
-            rows.append(dict(contraction_id=cid if segs else -1, t_start_s=s / fs,
-                             t_mid_s=(s + n / 2) / fs, mdf_hz=mdf, mnf_hz=mnf,
-                             artifact_frac=art, usable=usable))
+            rows.append(
+                dict(
+                    contraction_id=cid if segs else -1,
+                    t_start_s=s / fs,
+                    t_mid_s=(s + n / 2) / fs,
+                    mdf_hz=mdf,
+                    mnf_hz=mnf,
+                    artifact_frac=art,
+                    usable=usable,
+                )
+            )
     return pd.DataFrame(rows), f_ref, psd_sum
 
 
@@ -382,13 +399,14 @@ def mdf_slope(win: pd.DataFrame, cfg: Config):
 # Baseline comparison (percent change and z-score vs. the subject's baseline)
 # --------------------------------------------------------------------------- #
 def compare_to_baseline(row: dict, history: pd.DataFrame, baseline_label: str) -> dict:
-    out = {}
+    out: dict[str, float] = {}
     if history is None or history.empty or not row.get("subject"):
         return out
     if row.get("label") == baseline_label or "label" not in history:
         return out
-    base = history[(history["subject"].astype(str) == str(row["subject"]))
-                   & (history["label"].astype(str) == baseline_label)]
+    base = history[
+        (history["subject"].astype(str) == str(row["subject"])) & (history["label"].astype(str) == baseline_label)
+    ]
     if "qc_pass" in base:
         passed = base[base["qc_pass"].astype(str).str.lower() == "true"]
         base = passed if len(passed) else base
@@ -439,7 +457,7 @@ def process_recording(path, cfg: Config, args) -> tuple[dict, dict]:
         warns.append("no contractions detected; features use the whole clean recording")
 
     rest_x = xf[r0:r1][rest_clean] if rest_clean.any() else xf[r0:r1]
-    rest_rms = float(np.sqrt(np.mean(rest_x ** 2)))
+    rest_rms = float(np.sqrt(np.mean(rest_x**2)))
 
     # 8. Frequency windows
     win, f_psd, psd = spectral_windows(xf, fs, segs, artifact, cfg)
@@ -454,10 +472,10 @@ def process_recording(path, cfg: Config, args) -> tuple[dict, dict]:
     dur = max(clean.sum() / fs, 1e-9)
     pair = clean[:-1] & clean[1:]
     dx = np.abs(np.diff(xf))
-    zc = (xf[:-1] * xf[1:] < 0) & (dx >= rest_rms) & pair    # ignore tiny noise crossings
+    zc = (xf[:-1] * xf[1:] < 0) & (dx >= rest_rms) & pair  # ignore tiny noise crossings
     peak_rms = float(env[clean].max()) if clean.any() else np.nan
     norm_ref = args.mvc_rms or peak_rms
-    rms = float(np.sqrt(np.nanmean(xc ** 2)))
+    rms = float(np.sqrt(np.nanmean(xc**2)))
 
     low_frac = np.nan
     if psd is not None:
@@ -482,10 +500,12 @@ def process_recording(path, cfg: Config, args) -> tuple[dict, dict]:
     art_frac = float(artifact.mean())
     qc = {
         "no_dropped_samples": rec["n_dropped"] == 0,
-        "sampling_rate_ok": bool(np.isfinite(rec["fs_est"]) and
-                                 abs(rec["fs_est"] - cfg.fs_target) / cfg.fs_target <= cfg.qc_fs_tol),
-        "timing_regular": bool(not np.isfinite(rec["irregular_frac"]) or
-                               rec["irregular_frac"] <= cfg.qc_irregular_frac_max),
+        "sampling_rate_ok": bool(
+            np.isfinite(rec["fs_est"]) and abs(rec["fs_est"] - cfg.fs_target) / cfg.fs_target <= cfg.qc_fs_tol
+        ),
+        "timing_regular": bool(
+            not np.isfinite(rec["irregular_frac"]) or rec["irregular_frac"] <= cfg.qc_irregular_frac_max
+        ),
         "rest_quiet": rest_rms <= cfg.qc_rest_rms_max,
         "contraction_snr_ok": bool(segs) and snr >= cfg.qc_snr_min,
         "power_mostly_20_150hz": bool(np.isfinite(low_frac) and low_frac >= cfg.qc_low_band_frac_min),
@@ -495,34 +515,71 @@ def process_recording(path, cfg: Config, args) -> tuple[dict, dict]:
     failed = [k for k, ok in qc.items() if not ok]
 
     row = dict(
-        file=Path(path).name, subject=args.subject or "", label=args.label or "",
+        file=Path(path).name,
+        subject=args.subject or "",
+        label=args.label or "",
         processed_at=datetime.now().isoformat(timespec="seconds"),
-        fs_hz=fs, fs_measured_hz=rec["fs_est"], duration_s=len(xf) / fs,
-        dropped_samples=rec["n_dropped"], timing_jitter_us=rec["jitter_us"],
-        irregular_sample_pct=100 * rec["irregular_frac"], n_contractions=len(segs),
-        contraction_s=float(in_c.sum() / fs), artifact_pct=100 * art_frac,
+        fs_hz=fs,
+        fs_measured_hz=rec["fs_est"],
+        duration_s=len(xf) / fs,
+        dropped_samples=rec["n_dropped"],
+        timing_jitter_us=rec["jitter_us"],
+        irregular_sample_pct=100 * rec["irregular_frac"],
+        n_contractions=len(segs),
+        contraction_s=float(in_c.sum() / fs),
+        artifact_pct=100 * art_frac,
         notch_hz=";".join(f"{f:g}" for f in notched),
-        line_ratio_before=line_before, line_ratio_after=line_after,
-        rest_rms=rest_rms, contraction_threshold=float(thr), snr=float(snr),
-        power_20_150_frac=low_frac, slope_windows=n_slope,
+        line_ratio_before=line_before,
+        line_ratio_after=line_after,
+        rest_rms=rest_rms,
+        contraction_threshold=float(thr),
+        snr=float(snr),
+        power_20_150_frac=low_frac,
+        slope_windows=n_slope,
         **feats,
-        qc_pass=not failed, qc_failed=";".join(failed),
+        qc_pass=not failed,
+        qc_failed=";".join(failed),
     )
 
     # Save per-sample and per-window outputs
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(dict(
-        t_s=t, seq=rec["seq"], raw_adc=raw, filtered=xf, envelope_rms=env,
-        envelope_norm=env / norm_ref if norm_ref else np.nan,
-        in_contraction=in_c, artifact=artifact, clip=flags["clip"],
-        motion=flags["motion"], flat=flags["flat"], filled=flags["filled"],
-    )).to_csv(out / f"{name}_processed.csv", index=False, float_format="%.4f")
+    pd.DataFrame(
+        dict(
+            t_s=t,
+            seq=rec["seq"],
+            raw_adc=raw,
+            filtered=xf,
+            envelope_rms=env,
+            envelope_norm=env / norm_ref if norm_ref else np.nan,
+            in_contraction=in_c,
+            artifact=artifact,
+            clip=flags["clip"],
+            motion=flags["motion"],
+            flat=flags["flat"],
+            filled=flags["filled"],
+        )
+    ).to_csv(out / f"{name}_processed.csv", index=False, float_format="%.4f")
     win.to_csv(out / f"{name}_windows.csv", index=False, float_format="%.4f")
 
-    detail = dict(name=name, t=t, raw=raw, xf=xf, env=env, thr=thr, segs=segs,
-                  artifact=artifact, win=win, f_psd=f_psd, psd=psd, fs=fs,
-                  rest=(r0, r1), warnings=warns, rec=rec, notched=notched)
+    detail = dict(
+        name=name,
+        t=t,
+        raw=raw,
+        xf=xf,
+        env=env,
+        thr=thr,
+        segs=segs,
+        artifact=artifact,
+        win=win,
+        f_psd=f_psd,
+        psd=psd,
+        fs=fs,
+        rest=(r0, r1),
+        warnings=warns,
+        rec=rec,
+        notched=notched,
+    )
     return row, detail
 
 
@@ -532,23 +589,31 @@ def process_recording(path, cfg: Config, args) -> tuple[dict, dict]:
 def print_report(row, detail, comp):
     rec = detail["rec"]
     print(f"\n=== {row['file']} ===")
-    print(f"  {len(detail['xf']):,} samples | {row['duration_s']:.1f} s | "
-          f"fs {row['fs_hz']:.1f} Hz (measured {row['fs_measured_hz']:.1f}) | "
-          f"dropped {rec['n_dropped']} in {rec['n_gaps']} gap(s)")
+    print(
+        f"  {len(detail['xf']):,} samples | {row['duration_s']:.1f} s | "
+        f"fs {row['fs_hz']:.1f} Hz (measured {row['fs_measured_hz']:.1f}) | "
+        f"dropped {rec['n_dropped']} in {rec['n_gaps']} gap(s)"
+    )
     if np.isfinite(rec["jitter_us"]):
-        print(f"  timing: jitter SD {rec['jitter_us']:.0f} us | "
-              f"{100 * rec['irregular_frac']:.2f}% of samples off-period")
+        print(
+            f"  timing: jitter SD {rec['jitter_us']:.0f} us | {100 * rec['irregular_frac']:.2f}% of samples off-period"
+        )
     notch = f"{row['notch_hz']} Hz" if row["notch_hz"] else "not needed"
-    print(f"  notch: {notch} | 60 Hz ratio {row['line_ratio_before']:.1f} -> "
-          f"{row['line_ratio_after']:.1f}")
-    print(f"  contractions: {row['n_contractions']} ({row['contraction_s']:.1f} s) | "
-          f"artifacts {row['artifact_pct']:.1f}% | rest RMS {row['rest_rms']:.2f} | "
-          f"SNR {row['snr']:.1f}x")
-    print(f"  RMS {row['rms']:.1f} | MAV {row['mav']:.1f} | peak RMS {row['peak_rms']:.1f} | "
-          f"WL {row['wl_per_s']:.0f}/s | ZC {row['zc_per_s']:.0f}/s")
-    print(f"  MDF {row['mdf_hz']:.1f} Hz | MNF {row['mnf_hz']:.1f} Hz | MDF slope "
-          f"{row['mdf_slope_hz_per_s']:.2f} Hz/s ({row['mdf_slope_pct_per_s']:.2f} %/s, "
-          f"{row['slope_windows']} windows)")
+    print(f"  notch: {notch} | 60 Hz ratio {row['line_ratio_before']:.1f} -> {row['line_ratio_after']:.1f}")
+    print(
+        f"  contractions: {row['n_contractions']} ({row['contraction_s']:.1f} s) | "
+        f"artifacts {row['artifact_pct']:.1f}% | rest RMS {row['rest_rms']:.2f} | "
+        f"SNR {row['snr']:.1f}x"
+    )
+    print(
+        f"  RMS {row['rms']:.1f} | MAV {row['mav']:.1f} | peak RMS {row['peak_rms']:.1f} | "
+        f"WL {row['wl_per_s']:.0f}/s | ZC {row['zc_per_s']:.0f}/s"
+    )
+    print(
+        f"  MDF {row['mdf_hz']:.1f} Hz | MNF {row['mnf_hz']:.1f} Hz | MDF slope "
+        f"{row['mdf_slope_hz_per_s']:.2f} Hz/s ({row['mdf_slope_pct_per_s']:.2f} %/s, "
+        f"{row['slope_windows']} windows)"
+    )
     print(f"  QC: {'PASS' if row['qc_pass'] else 'FAIL -> ' + row['qc_failed']}")
     for w in detail["warnings"]:
         print(f"  ! {w}")
@@ -557,13 +622,13 @@ def print_report(row, detail, comp):
         for f in FEATURES:
             if f"{f}_pct" in comp and np.isfinite(comp[f"{f}_pct"]):
                 z = comp.get(f"{f}_z", np.nan)
-                parts.append(f"{f} {comp[f'{f}_pct']:+.1f}%" +
-                             (f" (z {z:+.2f})" if np.isfinite(z) else ""))
+                parts.append(f"{f} {comp[f'{f}_pct']:+.1f}%" + (f" (z {z:+.2f})" if np.isfinite(z) else ""))
         print(f"  vs baseline (n={comp['baseline_n']}): " + ", ".join(parts))
 
 
 def save_plot(detail, out_dir):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -614,28 +679,29 @@ def save_plot(detail, out_dir):
 # --------------------------------------------------------------------------- #
 def make_demo_recording(path, fs=1000, seed=0):
     rng = np.random.default_rng(seed)
-    parts = [rng.normal(0, 2.0, 3 * fs)]                 # 3 s rest
-    chunk, n_chunks = fs // 2, 40                         # 20 s fixed-load hold
+    parts = [rng.normal(0, 2.0, 3 * fs)]  # 3 s rest
+    chunk, n_chunks = fs // 2, 40  # 20 s fixed-load hold
     for k in range(n_chunks):
         frac = k / (n_chunks - 1)
-        hi = 250 - 110 * frac                             # spectrum shifts lower -> MDF falls
-        amp = 70 * (1 + 0.5 * frac)                       # amplitude rises at the same load
+        hi = 250 - 110 * frac  # spectrum shifts lower -> MDF falls
+        amp = 70 * (1 + 0.5 * frac)  # amplitude rises at the same load
         sos = signal.butter(4, [20, hi], btype="bandpass", fs=fs, output="sos")
         w = signal.sosfilt(sos, rng.normal(0, 1, chunk + 200))[200:]
         parts.append(w / w.std() * amp)
-    parts.append(rng.normal(0, 2.0, 3 * fs))              # 3 s rest
+    parts.append(rng.normal(0, 2.0, 3 * fs))  # 3 s rest
     x = np.concatenate(parts)
     n = len(x)
     t = np.arange(n) / fs
-    x += 3 * np.sin(2 * np.pi * 60 * t)                   # power-line hum
-    x += 10 * np.sin(2 * np.pi * 0.2 * t)                 # baseline drift
-    s, L = int(24.5 * fs), int(0.2 * fs)                  # cable tug during rest
-    x[s:s + L] += 150 * np.sin(np.pi * np.arange(L) / L)
+    x += 3 * np.sin(2 * np.pi * 60 * t)  # power-line hum
+    x += 10 * np.sin(2 * np.pi * 0.2 * t)  # baseline drift
+    s, L = int(24.5 * fs), int(0.2 * fs)  # cable tug during rest
+    x[s : s + L] += 150 * np.sin(np.pi * np.arange(L) / L)
     raw = np.clip(np.round(512 + x), 0, 1023).astype(int)
     keep = np.ones(n, bool)
-    keep[10_000:10_005] = False                           # 5 dropped packets
-    pd.DataFrame(dict(seq=np.arange(n)[keep], t_ms=np.round(t * 1000).astype(int)[keep],
-                      raw_adc=raw[keep])).to_csv(path, index=False)
+    keep[10_000:10_005] = False  # 5 dropped packets
+    pd.DataFrame(dict(seq=np.arange(n)[keep], t_ms=np.round(t * 1000).astype(int)[keep], raw_adc=raw[keep])).to_csv(
+        path, index=False
+    )
     return path
 
 
@@ -648,15 +714,18 @@ def main(argv=None):
     p.add_argument("--out-dir", default="processed", help="output folder (default: processed)")
     p.add_argument("--subject", default="", help="subject ID, e.g. S01")
     p.add_argument("--label", default="", help="session label, e.g. pre, post, day1")
-    p.add_argument("--baseline-label", default="pre",
-                   help="label of the baseline recordings to compare against (default: pre)")
+    p.add_argument(
+        "--baseline-label", default="pre", help="label of the baseline recordings to compare against (default: pre)"
+    )
     p.add_argument("--fs", type=float, help="force a sampling rate instead of measuring it")
-    p.add_argument("--rest-seconds", type=float,
-                   help="use the first N seconds as rest (default: quietest 1 s)")
-    p.add_argument("--notch", choices=["auto", "on", "off"], default="auto",
-                   help="60 Hz notch: auto applies it only if a spike is present")
-    p.add_argument("--mvc-rms", type=float,
-                   help="RMS of a max contraction to normalize the envelope (default: peak)")
+    p.add_argument("--rest-seconds", type=float, help="use the first N seconds as rest (default: quietest 1 s)")
+    p.add_argument(
+        "--notch",
+        choices=["auto", "on", "off"],
+        default="auto",
+        help="60 Hz notch: auto applies it only if a spike is present",
+    )
+    p.add_argument("--mvc-rms", type=float, help="RMS of a max contraction to normalize the envelope (default: peak)")
     p.add_argument("--plot", action="store_true", help="save a diagnostic plot per recording")
     p.add_argument("--demo", action="store_true", help="generate and process a synthetic recording")
     args = p.parse_args(argv)
@@ -679,7 +748,7 @@ def main(argv=None):
             with _warnings.catch_warnings():
                 _warnings.simplefilter("ignore", RuntimeWarning)
                 row, detail = process_recording(path, cfg, args)
-        except Exception as e:                       # keep going through a batch
+        except Exception as e:  # keep going through a batch
             print(f"\n=== {Path(path).name} ===\n  ERROR: {e}", file=sys.stderr)
             continue
         comp = compare_to_baseline(row, history, args.baseline_label)

@@ -1,7 +1,8 @@
 """
 The trained readiness model: Joshua's Ridge regression, trained by server/ml/train_readiness.py.
-It predicts the morning "ready to train" answer (1 to 10) from last night's z-scores, shown as 10 to 100.
-The weights live in ridge_readiness.json, so retraining means replacing that file and nothing else.
+It predicts how much better or worse than usual someone will feel, from last night's z-scores, and shows it
+as score_center + points_per_unit x that change. Both numbers and the weights live in ridge_readiness.json,
+so retraining means replacing that file and nothing else.
 """
 
 import json
@@ -25,7 +26,7 @@ def load_weights() -> dict:
 
 def predict(weights: dict, features: dict) -> tuple[float, dict[str, float]]:
     """
-    The 1 to 10 prediction before clipping, and how far each column moved it from an average night.
+    The predicted change from usual, and how far each column moved it from an average night.
     Same sum as predict() in the training script: fill gaps, scale, weigh.
     """
     moved = {}
@@ -46,9 +47,15 @@ class RidgeModel:
         n = self.weights["trained_on"]
         self.method = (
             f"Trained Ridge regression (from {n['people']} people, {n['nights']} nights of public data): "
-            "predicts your morning ready-to-train answer from last night's readings against your usual, "
-            "shown out of 100."
+            "weighs last night's readings against your usual to predict how you'll feel compared with normal. "
+            "50 is a usual day, and the scale is set to spread like the original formula."
         )
+        self.center = self.weights["score_center"]
+        self.per_unit = self.weights["points_per_unit"]
+
+    def average_night(self) -> float:
+        """The score of a night with every reading at its training average."""
+        return self.center + self.per_unit * self.weights["intercept"]
 
     def score(self, features: dict) -> ReadinessResult:
         # Same nights get a score as with the placeholder: at least one z-score, else the same no-score status.
@@ -57,16 +64,16 @@ class RidgeModel:
         if base["score"] is None:
             return ReadinessResult(None, base["status"], None, model_version=self.version, placeholder=False)
 
-        answer, moved = predict(self.weights, features)
-        score = int(round(min(100, max(0, 10 * answer))))
-        # An average night scores 10 x the intercept. Each reading's points say how far it moved the score from there.
+        change, moved = predict(self.weights, features)
+        score = int(round(min(100, max(0, self.center + self.per_unit * change))))
+        # Each reading's points say how far it moved the score from an average night.
         raw = []
         for key, col, label, _unit, zcol, _up in METRICS:
             # Only readings the night has, as with the placeholder. A gap's small effect is shared out by _add_up.
             if zcol in moved and features.get(zcol) is not None and pd.notna(features.get(zcol)):
-                points = 10 * (moved[zcol] + moved.get(f"has_{zcol}", 0.0))
+                points = self.per_unit * (moved[zcol] + moved.get(f"has_{zcol}", 0.0))
                 raw.append((key, label, r1(features.get(col)), points))
-        contributions = _add_up(raw, score - 10 * self.weights["intercept"])
+        contributions = _add_up(raw, score - self.average_night())
         confidence, reason = _confidence(features, n)
         return ReadinessResult(
             score=score,

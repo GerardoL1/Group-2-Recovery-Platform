@@ -23,8 +23,9 @@ def made_up_table(people=8, nights=60, seed=3) -> pd.DataFrame:
         for n in range(nights):
             z = rng.normal(size=4)
             answer = np.clip(np.round(6 - 1.5 * z[0] + 0.5 * z[2] + rng.normal(0, 0.5)), 1, 10)
-            rows.append({"person_id": f"p{p}", "night_date": f"2026-01-{n % 28 + 1:02d}", "z_hrv": np.nan,
-                         "z_rhr": z[0], "z_tst": z[1], "z_eff": z[2], "z_frag": z[3], T.LABEL: answer})  # fmt: skip
+            rows.append({"person_id": f"p{p}", "source": "pmdata", "night_date": f"2026-01-{n % 28 + 1:02d}",
+                         "z_hrv": np.nan, "z_rhr": z[0], "z_tst": z[1], "z_eff": z[2], "z_frag": z[3],
+                         "pmdata_readiness_0_10": answer})  # fmt: skip
     table = pd.DataFrame(rows)
     table.loc[::7, "z_eff"] = np.nan  # some gaps, so the fill and the flags matter
     return table
@@ -35,14 +36,14 @@ def test_it_learns_the_pattern_and_beats_the_median():
     weights = dict(zip(model["columns"], model["coef"], strict=True))
     assert metrics["features_left_out"] == ["z_hrv"]
     assert weights["z_rhr"] < -1 and weights["z_eff"] > 0.2
-    assert metrics["ridge"]["person_mae"] < metrics["always_the_median"]["person_mae"]
+    assert metrics["ridge"]["person_mae"] < metrics["no_change"]["person_mae"]
 
 
 def test_the_saved_numbers_give_what_scikit_learn_gives():
     table = made_up_table()
     model, _ = T.train(table)
     rows, used, _ = T.labelled_nights(table)
-    sk = T.make_model(model["alpha"]).fit(T.with_flags(rows, used), rows[T.LABEL].astype(float))
+    sk = T.make_model(model["alpha"]).fit(T.with_flags(rows, used), rows["y"])
     assert np.allclose(T.predict(model, rows), sk.predict(T.with_flags(rows, used)))
 
 

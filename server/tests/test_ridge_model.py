@@ -27,16 +27,15 @@ NIGHT = {"z_hrv": None, "z_rhr": 0.4, "z_tst": -1.0, "z_eff": 0.8, "z_frag": Non
 def test_the_server_adds_up_the_same_as_the_training_script():
     weights = load_weights()
     result = RidgeModel().score(NIGHT)
-    trained = T.predict(weights, pd.DataFrame([NIGHT]))[0]
-    assert result.score == round(10 * trained)
+    change = T.predict(weights, pd.DataFrame([NIGHT]))[0]
+    assert result.score == round(weights["score_center"] + weights["points_per_unit"] * change)
     assert result.placeholder is False and result.model_version == weights["version"]
 
 
 def test_points_add_up_from_an_average_night_and_resting_hr_counts_down():
     model = RidgeModel()
     result = model.score(NIGHT)
-    average = 10 * model.weights["intercept"]
-    assert sum(c.points for c in result.contributions) == pytest.approx(result.score - average, abs=0.05)
+    assert sum(c.points for c in result.contributions) == pytest.approx(result.score - model.average_night(), abs=0.05)
     assert {c.input for c in result.contributions} == {"rhr", "sleep", "efficiency"}
     higher_rhr = model.score({**NIGHT, "z_rhr": 2.0})
     assert higher_rhr.score < result.score

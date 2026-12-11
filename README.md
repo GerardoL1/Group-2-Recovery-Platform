@@ -247,9 +247,9 @@ the repo, so no health data ends up in git.
 
 ## 6. Known issues and limitations
 
-- **Limited real data.** Given the size of our team and the time we had, we weren't able to get as many real testers
-  as we wanted. The readiness model is trained on public datasets and the EMG model mostly on synthetic data, so
-  neither can guarantee a certain level of accuracy on new people yet.
+- Given the size of our team and the time we had, we weren't able to get as many real testers as we wanted. The
+  readiness model is trained on public datasets, and the EMG model still needs more real testers, so neither can
+  guarantee a certain level of accuracy on new people yet.
 - **The EMG sensor.** This was our biggest hardware limitation. The Muscle Sensor V3 doesn't give a raw EMG signal,
   so we could see how hard a muscle was working but not deeper fatigue measures. A raw EMG sensor, like the MyoWare
   2.0 or BioAmp EXG Pill, would have given us much better data to work with.
